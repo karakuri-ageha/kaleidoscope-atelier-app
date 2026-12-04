@@ -1,0 +1,1398 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="icon" type="image/x-icon" sizes="16x16 32x32 48x48" href="../../assets/favicon/favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="../../assets/favicon/favicon-32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="../../assets/favicon/favicon-16.png">
+    <link rel="apple-touch-icon" sizes="180x180" href="../../assets/favicon/apple-touch-icon.png">
+    <title>頌織象成 — 万華鏡工房</title>
+    <!-- 外部フォントは読み込まない：端末内の書体だけで完結させる -->
+    <link rel="stylesheet" href="./css/base.css">
+<link rel="stylesheet" href="./css/stage.css">
+<link rel="stylesheet" href="./css/panel.css">
+<link rel="stylesheet" href="./css/accordion.css?v=0d92532469c1">
+<link rel="stylesheet" href="./css/idle.css">
+<link rel="stylesheet" href="./css/mobile.css">
+<link rel="stylesheet" href="./css/title.css?v=e23afb6cb057">
+<link rel="stylesheet" href="./css/grade.css">
+  </head>
+  <body>
+    <svg class="grade-filter-defs" xmlns="http://www.w3.org/2000/svg" width="0" height="0" aria-hidden="true" focusable="false">
+      <defs>
+        <filter id="workshopGradeFilter" x="0" y="0" width="100%" height="100%" color-interpolation-filters="sRGB">
+          <feColorMatrix id="gradeMatrix" in="SourceGraphic" type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 0 1" result="gradeBase"/>
+          <feColorMatrix in="gradeBase" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .2126 .7152 .0722 0 0" result="gradeLuma"/>
+          <feComponentTransfer in="gradeLuma" result="mask-shadow"><feFuncA id="grade-mask-shadow" type="table" tableValues="0 0"/></feComponentTransfer>
+          <feFlood id="grade-flood-shadow" flood-color="#ffffff" flood-opacity="0" result="color-shadow"/>
+          <feComposite in="color-shadow" in2="mask-shadow" operator="in" result="tint-shadow"/>
+          <feComposite in="tint-shadow" in2="gradeBase" operator="over" result="graded-shadow"/>
+          <feComponentTransfer in="gradeLuma" result="mask-mid"><feFuncA id="grade-mask-mid" type="table" tableValues="0 0"/></feComponentTransfer>
+          <feFlood id="grade-flood-mid" flood-color="#ffffff" flood-opacity="0" result="color-mid"/>
+          <feComposite in="color-mid" in2="mask-mid" operator="in" result="tint-mid"/>
+          <feComposite in="tint-mid" in2="graded-shadow" operator="over" result="graded-mid"/>
+          <feComponentTransfer in="gradeLuma" result="mask-high"><feFuncA id="grade-mask-high" type="table" tableValues="0 0"/></feComponentTransfer>
+          <feFlood id="grade-flood-high" flood-color="#ffffff" flood-opacity="0" result="color-high"/>
+          <feComposite in="color-high" in2="mask-high" operator="in" result="tint-high"/>
+          <feComposite in="tint-high" in2="graded-mid" operator="over" result="graded-high"/>
+          <feComposite in="graded-high" in2="SourceGraphic" operator="in"/>
+        </filter>
+      </defs>
+    </svg>
+    <div class="layout" id="workshopLayout">
+      <section class="stage" aria-label="万華鏡の筒">
+        <div class="scopes" id="scopes">
+          <div class="scope-pane" id="pane1"><canvas id="scope"></canvas><span class="pane-label" id="pane1Label" style="display:none;">一の筒</span></div>
+          <div class="scope-pane" id="pane2"><canvas id="scope2"></canvas><span class="pane-label">二の筒</span></div>
+        </div>
+        <div class="stage-note">
+          <p class="poem">筒の中で、硝子の欠片が巡っています</p>
+          <p class="status" id="statusLine" role="status" hidden></p>
+        </div>
+        <p class="stage-hint">ドラッグでかき混ぜる ・ タップで欠片が弾ける</p>
+        <button type="button" id="shelfExit" hidden>道具箱に戻る</button>
+        <button type="button" id="toolboxShow" hidden aria-controls="workshopPanel">道具箱を表示</button>
+      </section>
+
+      <div id="currentSettingsTabs" class="current-settings-tabs" role="group" aria-label="道具箱の表示切り替え" hidden>
+        <button type="button" id="currentSettingsToolsTab" aria-controls="workshopPanel" aria-pressed="false">操作</button>
+        <button type="button" id="currentSettingsListTab" aria-controls="currentSettingsView" aria-pressed="true">今の設定</button>
+      </div>
+      <div id="currentSettingsResize" role="separator" aria-label="今の設定の横幅" aria-orientation="vertical" aria-valuemin="240" aria-valuemax="900" aria-valuenow="360" tabindex="0" hidden></div>
+        <aside id="currentSettingsView" class="current-settings-view" aria-labelledby="currentSettingsHeading" hidden>
+          <div class="guide-sticky-header"><h2 id="currentSettingsHeading" tabindex="-1">今の設定</h2><button type="button" id="currentSettingsDismiss" aria-label="今の設定を閉じる">×</button></div>
+          <p>今の万華鏡と、このブラウザで使っている設定を確認できます。項目を押すと道具箱の設定場所を開きます。調整した値は一覧にも反映されます。</p>
+          <div class="current-settings-layout-controls">
+            <label for="currentSettingsColumns">列表示<select id="currentSettingsColumns"><option value="1">1列</option><option value="2">2列</option><option value="3">3列</option></select></label>
+            <label for="currentSettingsWidth">一覧の横幅 <output id="currentSettingsWidthValue" for="currentSettingsWidth">360 px</output><input id="currentSettingsWidth" type="range" min="240" max="900" step="10" value="360" /></label>
+            <p class="note" id="currentSettingsWidthNote">左側の境界線をドラッグしても横幅を変えられます。</p>
+            <p class="note" id="currentSettingsLayoutStatus" role="status"></p>
+          </div>
+          <div class="current-settings-filters">
+            <label for="currentSettingsFilter">表示する項目<select id="currentSettingsFilter"><option value="changed">初期値から変更した項目</option><option value="all">すべての設定</option></select></label>
+            <label for="currentSettingsSearch">設定を探す<input id="currentSettingsSearch" type="search" placeholder="例：輪郭、粘度、第2層" autocomplete="off" /></label>
+            <button type="button" id="currentSettingsRefresh">表示を更新</button>
+          </div>
+          <p class="note">作品：レシピ・作品のバックアップに含まれます。端末設定：このブラウザに保存されます。動作状態：音やショーなど、現在の操作状態です。変更の判定は初期値との比較で、操作履歴ではありません。</p>
+          <p id="currentSettingsCount" role="status" aria-live="polite"></p>
+          <p id="currentSettingsEmpty" hidden>該当する設定はありません。「すべての設定」に切り替えるか、検索する言葉を変えてください。</p>
+          <div id="currentSettingsContent"></div>
+          <button type="button" id="currentSettingsClose">一覧を閉じる</button>
+        </aside>
+
+      <div id="toolboxResize" role="separator" aria-label="道具箱の横幅" aria-orientation="vertical" aria-valuemin="280" aria-valuemax="900" aria-valuenow="620" tabindex="0"></div>
+      <aside class="panel" id="workshopPanel" aria-label="工房の道具">
+        <div class="toolbox-mobile-header" id="toolboxMobileHeader">
+          <button type="button" id="toolboxMobileBack" aria-label="カテゴリ一覧へ戻る" hidden>← 戻る</button>
+          <h2 id="toolboxMobileTitle">道具箱</h2>
+          <button type="button" id="toolboxMobileSize" aria-controls="workshopPanel" aria-pressed="false">大きく表示</button>
+        </div>
+        <h1>道具箱</h1>
+        <nav class="workshop-nav" aria-label="工房の案内">
+          <button type="button" id="titleOpen">スタート画面</button>
+          <button type="button" id="titleHelpOpen">遊び方</button>
+          <button type="button" id="guidelineOpen">利用ガイドライン</button>
+          <button type="button" id="purposeGuideOpen">目的別ガイド</button>
+        </nav>
+        <p class="lead" id="toolboxLead">欠片の色と形、筒の分割を調えて、自分だけの模様を育てる工房です。気に入った瞬間は切り取って持ち帰れます。</p>
+
+        <div class="toolbox-category-chrome" id="toolboxCategoryChrome">
+          <div class="toolbox-category-header" id="toolboxCategoryHeader" hidden>
+            <button type="button" class="toolbox-category-back" id="toolboxCategoryBack">← カテゴリ一覧</button>
+            <div class="toolbox-category-heading"><h2 id="toolboxCategoryTitle" tabindex="-1"></h2><p id="toolboxCategorySummary"></p></div>
+          </div>
+          <div class="toolbox-quickbar" role="group" aria-label="よく使う操作">
+            <button type="button" id="toolboxQuickShake">振る</button>
+            <button type="button" id="toolboxQuickPause">停止／再開</button>
+            <button type="button" id="toolboxQuickCapture">撮影</button>
+          </div>
+          <button type="button" id="currentSettingsOpen" class="current-settings-open" aria-expanded="false" aria-controls="currentSettingsView">今の設定を見る</button>
+        </div>
+        <section id="toolboxCategoryHome" class="toolbox-cat-home" aria-label="道具箱のカテゴリ">
+          <h2>道具を選ぶ</h2>
+          <p class="toolbox-cat-intro">使いたい道具の種類を選んでください。万華鏡はそのまま動き続けます。</p>
+          <div class="toolbox-category-grid">
+            <button type="button" class="toolbox-category-card" data-toolbox-category="basic" aria-label="基本操作・設定、8項目">
+              <span class="toolbox-category-icon" aria-hidden="true">⚙</span>
+              <span class="toolbox-category-name">基本操作・設定</span>
+              <span class="toolbox-category-description">表示・画質・仕上げ</span>
+              <span class="toolbox-category-count">8項目 <span aria-hidden="true">›</span></span>
+            </button>
+            <button type="button" class="toolbox-category-card" data-toolbox-category="scope" aria-label="鏡と筒、9項目">
+              <span class="toolbox-category-icon" aria-hidden="true">◇</span>
+              <span class="toolbox-category-name">鏡と筒</span>
+              <span class="toolbox-category-description">鏡の構造・筒の仕掛け</span>
+              <span class="toolbox-category-count">9項目 <span aria-hidden="true">›</span></span>
+            </button>
+            <button type="button" class="toolbox-category-card" data-toolbox-category="pieces" aria-label="欠片と色彩、8項目">
+              <span class="toolbox-category-icon" aria-hidden="true">✧</span>
+              <span class="toolbox-category-name">欠片と色彩</span>
+              <span class="toolbox-category-description">形・大きさ・色・素材</span>
+              <span class="toolbox-category-count">8項目 <span aria-hidden="true">›</span></span>
+            </button>
+            <button type="button" class="toolbox-category-card" data-toolbox-category="layers" aria-label="層と動き、4項目">
+              <span class="toolbox-category-icon" aria-hidden="true">▤</span>
+              <span class="toolbox-category-name">層と動き</span>
+              <span class="toolbox-category-description">重なり・回転・調律</span>
+              <span class="toolbox-category-count">4項目 <span aria-hidden="true">›</span></span>
+            </button>
+            <button type="button" class="toolbox-category-card" data-toolbox-category="view" aria-label="鑑賞と演出、5項目">
+              <span class="toolbox-category-icon" aria-hidden="true">☼</span>
+              <span class="toolbox-category-name">鑑賞と演出</span>
+              <span class="toolbox-category-description">映し方・光・映像</span>
+              <span class="toolbox-category-count">5項目 <span aria-hidden="true">›</span></span>
+            </button>
+            <button type="button" class="toolbox-category-card" data-toolbox-category="experimental" aria-label="実験的機能、1項目">
+              <span class="toolbox-category-icon" aria-hidden="true">⚗</span>
+              <span class="toolbox-category-name">実験的機能</span>
+              <span class="toolbox-category-description">液体・集光・映り込み</span>
+              <span class="toolbox-category-count">1項目 <span aria-hidden="true">›</span></span>
+            </button>
+            <button type="button" class="toolbox-category-card" data-toolbox-category="saved" aria-label="作品と保存、5項目">
+              <span class="toolbox-category-icon" aria-hidden="true">▣</span>
+              <span class="toolbox-category-name">作品と保存</span>
+              <span class="toolbox-category-description">レシピ・棚・図鑑</span>
+              <span class="toolbox-category-count">5項目 <span aria-hidden="true">›</span></span>
+            </button>
+            <button type="button" class="toolbox-category-card toolbox-glossary-card" id="glossaryOpen">
+              <span class="toolbox-category-icon" aria-hidden="true">▤</span>
+              <span class="toolbox-category-name">工房の用語帳</span>
+              <span class="toolbox-category-description">硝子・鏡・色彩の辞書</span>
+              <span class="toolbox-category-count"><span id="glossaryEntryCount">132語</span> <span aria-hidden="true">›</span></span>
+            </button>
+          </div>
+        </section>
+
+        <div class="group acc toolbox-settings" data-acc="toolbox">
+          <h2 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-toolbox" aria-expanded="false" aria-controls="acc-body-toolbox"><span class="acc-title">道具箱の表示</span><span class="val" id="toolboxVal">ワイド</span><span class="acc-mark" aria-hidden="true">＋</span></button><button type="button" class="acc-glossary" data-glossary-open="toolbox" aria-label="道具箱の表示の用語解説">?</button></h2>
+          <div class="acc-body" id="acc-body-toolbox" role="region" aria-labelledby="acc-btn-toolbox" hidden>
+            <div class="seg" role="group" aria-label="道具箱の横幅"><button type="button" id="toolboxCompact" aria-pressed="false">コンパクト</button><button type="button" id="toolboxWide" aria-pressed="true">ワイド</button></div>
+            <div class="toolbox-width-row"><label for="toolboxWidth">横幅</label><output id="toolboxWidthVal" for="toolboxWidth">620 px</output></div>
+            <input id="toolboxWidth" type="range" min="280" max="900" step="10" value="620"/>
+            <label for="toolboxMode">表示方法</label>
+            <select id="toolboxMode"><option value="always">常時表示</option><option value="auto">一定時間で自動非表示</option><option value="manual">手動で表示・非表示</option></select>
+            <label for="toolboxDelay">自動非表示までの時間</label>
+            <select id="toolboxDelay"><option value="5">5秒</option><option value="10">10秒</option><option value="30">30秒</option><option value="45">45秒</option><option value="60">60秒</option><option value="120">120秒</option></select>
+            <label for="toolboxEffect">非表示時の演出</label>
+            <select id="toolboxEffect"><option value="fade">透過して消える</option><option value="slide">スライドして消える</option><option value="instant">即座に非表示</option></select>
+            <label for="toolboxCategoryEffect">カテゴリ切り替え演出</label>
+            <select id="toolboxCategoryEffect">
+              <option value="slide">スライド</option><option value="fade" selected>フェード</option>
+              <option value="instant">即時（演出なし）</option><option value="zoom">ズーム</option>
+            </select>
+            <p class="note">カテゴリ専用の切り替え演出。道具箱を隠す演出とは別に端末へ保存します。</p>
+            <div class="actions"><button type="button" class="primary" id="toolboxHide">道具箱を隠して鑑賞</button></div>
+            <p class="note">PCでは境界線のドラッグでも横幅を変えられます。非表示時は右端のボタンで戻れます。スマホは1列表示です。設定は端末に保存します。</p>
+            <p id="toolboxStatus" class="recipe-msg" role="status"></p>
+          </div>
+        </div>
+
+        <div class="group acc" data-acc="quality">
+          <h2 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-quality" aria-expanded="true" aria-controls="acc-body-quality"><span class="acc-title">描画品質</span><span class="val" id="qualityVal">バランス</span><span class="acc-mark" aria-hidden="true">−</span></button><button type="button" class="acc-glossary" data-glossary-open="quality" aria-label="描画品質の用語解説">?</button></h2>
+          <div class="acc-body" id="acc-body-quality" role="region" aria-labelledby="acc-btn-quality">
+            <div class="quality-preset-grid" role="group" aria-label="描画品質">
+              <button type="button" data-quality="light" aria-pressed="false">ライト</button>
+              <button type="button" data-quality="balance" aria-pressed="true">バランス</button>
+              <button type="button" data-quality="clear" aria-pressed="false">クリア</button>
+              <button type="button" data-quality="rich" aria-pressed="false">リッチ</button>
+              <button type="button" data-quality="beautiful" aria-pressed="false">美麗</button>
+              <button type="button" data-quality="ultimate" aria-pressed="false">極み美麗</button>
+            </div>
+            <p class="note" id="qualityHint">標準の解像度で描画します。</p>
+            <p class="note" id="qualityStatus" role="status"></p>
+            <p class="note" id="canvasFilterNotice" role="status" hidden>このブラウザはCanvasのフィルター処理に対応していないため、ぼかし・光のにじみ・反射の一部が簡略化されます。</p>
+          </div>
+        </div>
+
+        <div class="group acc" data-acc="render-engine">
+          <h2 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-render-engine" aria-expanded="true" aria-controls="acc-body-render-engine"><span class="acc-title">描画エンジン</span><span class="val" id="engineVal">Canvas 2D</span><span class="acc-mark" aria-hidden="true">−</span></button><button type="button" class="acc-glossary" data-glossary-open="render-engine" aria-label="描画エンジンの用語解説">?</button></h2>
+          <div class="acc-body" id="acc-body-render-engine" role="region" aria-labelledby="acc-btn-render-engine">
+            <div class="optical-mode-grid" role="group" aria-label="描画エンジン">
+              <button type="button" data-render-engine="canvas2d" aria-pressed="true">Canvas 2D</button>
+              <button type="button" data-render-engine="webgl2" aria-pressed="false">WebGL 2</button>
+              <button type="button" data-render-engine="webgpu" aria-pressed="false">WebGPU</button>
+            </div>
+            <p id="engineStatus" class="note" role="status">使用中：Canvas 2D（従来描画）</p>
+            <p class="note">GPUモードは実験的なハイブリッド描画です。鏡像展開とブルームの明部抽出をGPUで処理し、形状・素材・物理演算などは従来処理を共用します。非対応・描画失敗時はCanvas 2Dに自動復帰。外部通信は行いません。</p>
+          </div>
+        </div>
+
+
+        <div class="group acc" data-acc="outline">
+          <h2 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-outline" aria-expanded="false" aria-controls="acc-body-outline"><span class="acc-title">輪郭調整</span><span class="val" id="outlineVal">ナチュラル</span><span class="acc-mark" aria-hidden="true">＋</span></button><button type="button" class="acc-glossary" data-glossary-open="outline" aria-label="輪郭調整の用語解説">?</button></h2>
+          <div class="acc-body" id="acc-body-outline" role="region" aria-labelledby="acc-btn-outline" hidden>
+            <div class="quality-preset-grid" role="group" aria-label="輪郭の仕上がり"><button type="button" data-outline-mode="dream" aria-pressed="false">ドリーム</button><button type="button" data-outline-mode="soft" aria-pressed="false">ソフト</button><button type="button" data-outline-mode="natural" aria-pressed="true">ナチュラル</button><button type="button" data-outline-mode="crisp" aria-pressed="false">クリスプ</button><button type="button" data-outline-mode="sharp" aria-pressed="false">シャープ</button><button type="button" data-outline-mode="custom" aria-pressed="false">カスタム</button></div>
+            <div class="optic-slider-list">
+              <label class="optic-slider-row" for="outline-sharp"><span>輪郭の鮮明度</span><output id="outline-sharp-value">0%</output><input id="outline-sharp" type="range" min="0" max="100" value="0"/></label>
+              <label class="optic-slider-row" for="outline-soft"><span>輪郭の柔らかさ</span><output id="outline-soft-value">0%</output><input id="outline-soft" type="range" min="0" max="100" value="0"/></label>
+              <label class="optic-slider-row" for="outline-width"><span>輪郭の太さ</span><output id="outline-width-value">50%</output><input id="outline-width" type="range" min="0" max="100" value="50"/></label>
+              <label class="optic-slider-row" for="outline-opacity"><span>輪郭の濃さ</span><output id="outline-opacity-value">70%</output><input id="outline-opacity" type="range" min="0" max="100" value="70"/></label>
+              <label class="optic-slider-row" for="outline-contrast"><span>エッジコントラスト</span><output id="outline-contrast-value">0%</output><input id="outline-contrast" type="range" min="0" max="100" value="0"/></label>
+              <label class="optic-slider-row" for="outline-protect"><span>光にじみ抑制</span><output id="outline-protect-value">0%</output><input id="outline-protect" type="range" min="0" max="100" value="0"/></label>
+              <label class="optic-slider-row" for="outline-micro"><span>微細輪郭の保護</span><output id="outline-micro-value">0%</output><input id="outline-micro" type="range" min="0" max="100" value="0"/></label>
+            </div>
+            <p class="note">鮮明度は欠片の形状に沿って縁を強調します。柔らかさは欠片の描画をぼかし、微細輪郭の保護は小さな欠片のぼかしを抑えます。光にじみ抑制はブルームの境界への重なりを減らします。素材自体の艶・反射は美麗化設定で調整します。</p>
+            <p class="note">すべての画質・描画エンジンで使えます。ナチュラルは従来描画。端末設定として保存し、撮影にも反映します。ぼかし・光にじみ抑制は描画負荷が増える場合があります。</p>
+            <p class="note" id="outlineStatus" role="status"></p><button type="button" id="outlineReset">輪郭調整を初期状態に戻す</button>
+          </div>
+        </div>
+
+        <div class="group acc" data-acc="optical">
+          <h2 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-optical" aria-expanded="false" aria-controls="acc-body-optical"><span class="acc-title">光の表情</span><span class="val" id="opticalVal">調和</span><span class="acc-mark" aria-hidden="true">＋</span></button><button type="button" class="acc-glossary" data-glossary-open="optical" aria-label="光の表情の用語解説">?</button></h2>
+          <div class="acc-body" id="acc-body-optical" role="region" aria-labelledby="acc-btn-optical" hidden>
+            <div class="optical-mode-grid" role="group" aria-label="光の表情を選ぶ"><button type="button" data-optic-mode="natural" aria-pressed="false">自然光学</button><button type="button" data-optic-mode="fantasy" aria-pressed="false">宝石幻想</button><button type="button" data-optic-mode="harmony" aria-pressed="true">調和</button><button type="button" data-optic-mode="custom" aria-pressed="false">カスタム</button></div>
+            <div id="opticCustomFields" class="optic-slider-list" hidden>
+              <label class="optic-slider-row" for="optic-natural"><span>自然な硝子</span><output id="optic-natural-value">75%</output><input id="optic-natural" type="range" min="0" max="100" value="75"/></label>
+              <label class="optic-slider-row" for="optic-fantasy"><span>幻想的な輝き</span><output id="optic-fantasy-value">55%</output><input id="optic-fantasy" type="range" min="0" max="100" value="55"/></label>
+            </div>
+            <p class="note">画質とは独立した光の作風です。選択すると、低画質でも軽量な光学演出を有効にします。</p>
+          </div>
+        </div>
+        <div class="group acc" data-acc="optical-details">
+          <h2 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-optical-details" aria-expanded="false" aria-controls="acc-body-optical-details"><span class="acc-title">美麗化の詳細設定</span><span class="acc-mark" aria-hidden="true">＋</span></button><button type="button" class="acc-glossary" data-glossary-open="beautification" aria-label="美麗化の詳細設定の用語解説">?</button></h2>
+          <div class="acc-body" id="acc-body-optical-details" role="region" aria-labelledby="acc-btn-optical-details" hidden>
+            <div class="optic-slider-list">
+              <label class="optic-slider-row" for="optic-glass"><span>硝子の厚み・透明感</span><output id="optic-glass-value">65%</output><input id="optic-glass" type="range" min="0" max="100" value="65"/></label>
+              <label class="optic-slider-row" for="optic-sparkle"><span>きらめき</span><output id="optic-sparkle-value">55%</output><input id="optic-sparkle" type="range" min="0" max="100" value="55"/></label>
+              <label class="optic-slider-row" for="optic-bloom"><span>ブルーム（光のにじみ）</span><output id="optic-bloom-value">40%</output><input id="optic-bloom" type="range" min="0" max="100" value="40"/></label>
+              <label class="optic-slider-row" for="optic-dispersion"><span>虹色分散</span><output id="optic-dispersion-value">35%</output><input id="optic-dispersion" type="range" min="0" max="100" value="35"/></label>
+              <label class="optic-slider-row" for="optic-mirror"><span>鏡の光沢</span><output id="optic-mirror-value">45%</output><input id="optic-mirror" type="range" min="0" max="100" value="45"/></label>
+              <label class="optic-slider-row" for="optic-caustics"><span>擬似コースティクス</span><output id="optic-caustics-value">40%</output><input id="optic-caustics" type="range" min="0" max="100" value="40"/></label>
+              <label class="optic-slider-row" for="optic-depth"><span>奥行き表現</span><output id="optic-depth-value">50%</output><input id="optic-depth" type="range" min="0" max="100" value="50"/></label>
+            </div>
+            <p class="note">未調整時は画質ごとの標準演出を使用します。光の表情を選ぶか詳細を調整すると、全6画質で手動設定が反映されます。下位画質では軽量な表現になります。0%の項目は追加描画しません。</p>
+            <p class="note" id="opticActivation" role="status">画質プリセットの標準演出</p>
+            <button type="button" id="opticReset">光学演出を画質の標準に戻す</button>
+          </div>
+        </div>
+        <div class="group acc" data-acc="experimental">
+          <h2 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-experimental" aria-expanded="false" aria-controls="acc-body-experimental"><span class="acc-title">実験的光学システム</span><span class="val" id="expVal">OFF</span><span class="acc-mark" aria-hidden="true">＋</span></button><button type="button" class="acc-glossary" data-glossary-open="experimental" aria-label="実験的光学システムの用語解説">?</button></h2>
+          <div class="acc-body" id="acc-body-experimental" role="region" aria-labelledby="acc-btn-experimental" hidden>
+            <p class="note">実験的な光学表現を試せます。端末によって見た目や描画負荷が異なり、表現や仕様を調整する場合があります。厳密な3D光学計算ではありません。画質とは独立し、初期状態はすべてOFFです。</p>
+            <label class="optic-auto-label"><input id="expMaster" type="checkbox"/>実験的光学システムを有効化</label>
+            <label class="optic-auto-label"><input id="expAuto" type="checkbox" checked disabled/>実験処理だけを自動軽量化</label>
+            <label class="optic-slider-row" for="exp-budget"><span>実験処理の精度・負荷上限</span><output id="exp-budget-value">50%</output><input id="exp-budget" type="range" min="0" max="100" step="1" value="50" disabled/></label>
+            <p class="note" id="expStatus" role="status">無効</p>
+            <section class="exp-child" data-exp-acc="liquid"><h3 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-exp-liquid" aria-expanded="false" aria-controls="acc-body-exp-liquid"><span class="acc-title">液体光学</span><span class="val" id="exp-state-liquid">OFF</span><span class="acc-mark" aria-hidden="true">＋</span></button><button type="button" class="acc-glossary" data-glossary-open="liquid-optics" aria-label="液体光学の用語解説">?</button></h3><div class="acc-body exp-child-body" id="acc-body-exp-liquid" role="region" aria-labelledby="acc-btn-exp-liquid" hidden><label class="optic-auto-label"><input id="exp-on-liquid" type="checkbox" disabled/>液体光学を有効化</label><div class="optic-slider-list"><label class="optic-slider-row" for="exp-ior"><span>屈折率</span><output id="exp-ior-value">1.33</output><input id="exp-ior" type="range" min="100" max="180" step="1" value="133" disabled/></label>
+<label class="optic-slider-row" for="exp-transparency"><span>透明度</span><output id="exp-transparency-value">85%</output><input id="exp-transparency" type="range" min="0" max="100" step="1" value="85" disabled/></label>
+<label class="optic-slider-row" for="exp-absorption"><span>吸収</span><output id="exp-absorption-value">20%</output><input id="exp-absorption" type="range" min="0" max="100" step="1" value="20" disabled/></label>
+<label class="optic-slider-row" for="exp-scatter"><span>散乱</span><output id="exp-scatter-value">25%</output><input id="exp-scatter" type="range" min="0" max="100" step="1" value="25" disabled/></label>
+<label class="optic-slider-row" for="exp-ripple"><span>揺らぎ</span><output id="exp-ripple-value">30%</output><input id="exp-ripple" type="range" min="0" max="100" step="1" value="30" disabled/></label>
+<label class="optic-slider-row" for="exp-bubbles"><span>気泡量</span><output id="exp-bubbles-value">25%</output><input id="exp-bubbles" type="range" min="0" max="100" step="1" value="25" disabled/></label>
+<label class="optic-slider-row" for="exp-bubbleSize"><span>気泡サイズ</span><output id="exp-bubbleSize-value">35%</output><input id="exp-bubbleSize" type="range" min="0" max="100" step="1" value="35" disabled/></label><label for="expColor">液体色</label><input id="expColor" type="color" value="#75cbea" disabled/></div></div></section>
+            <section class="exp-child" data-exp-acc="photon"><h3 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-exp-photon" aria-expanded="false" aria-controls="acc-body-exp-photon"><span class="acc-title">擬似フォトンマッピング</span><span class="val" id="exp-state-photon">OFF</span><span class="acc-mark" aria-hidden="true">＋</span></button><button type="button" class="acc-glossary" data-glossary-open="photon-mapping" aria-label="擬似フォトンマッピングの用語解説">?</button></h3><div class="acc-body exp-child-body" id="acc-body-exp-photon" role="region" aria-labelledby="acc-btn-exp-photon" hidden><label class="optic-auto-label"><input id="exp-on-photon" type="checkbox" disabled/>擬似フォトンマッピングを有効化</label><div class="optic-slider-list"><label class="optic-slider-row" for="exp-density"><span>フォトン密度</span><output id="exp-density-value">55%</output><input id="exp-density" type="range" min="0" max="100" step="1" value="55" disabled/></label>
+<label class="optic-slider-row" for="exp-energy"><span>光のエネルギー</span><output id="exp-energy-value">65%</output><input id="exp-energy" type="range" min="0" max="100" step="1" value="65" disabled/></label>
+<label class="optic-slider-row" for="exp-distance"><span>伝播距離</span><output id="exp-distance-value">50%</output><input id="exp-distance" type="range" min="0" max="100" step="1" value="50" disabled/></label>
+<label class="optic-slider-row" for="exp-focus"><span>集光強度</span><output id="exp-focus-value">65%</output><input id="exp-focus" type="range" min="0" max="100" step="1" value="65" disabled/></label>
+<label class="optic-slider-row" for="exp-precision"><span>集光精度</span><output id="exp-precision-value">50%</output><input id="exp-precision" type="range" min="0" max="100" step="1" value="50" disabled/></label>
+<label class="optic-slider-row" for="exp-decay"><span>光の減衰</span><output id="exp-decay-value">45%</output><input id="exp-decay" type="range" min="0" max="100" step="1" value="45" disabled/></label>
+<label class="optic-slider-row" for="exp-history"><span>時間蓄積</span><output id="exp-history-value">30%</output><input id="exp-history" type="range" min="0" max="100" step="1" value="30" disabled/></label></div></div></section>
+            <section class="exp-child" data-exp-acc="ssr"><h3 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-exp-ssr" aria-expanded="false" aria-controls="acc-body-exp-ssr"><span class="acc-title">SSR風反射</span><span class="val" id="exp-state-ssr">OFF</span><span class="acc-mark" aria-hidden="true">＋</span></button><button type="button" class="acc-glossary" data-glossary-open="ssr" aria-label="SSR風反射の用語解説">?</button></h3><div class="acc-body exp-child-body" id="acc-body-exp-ssr" role="region" aria-labelledby="acc-btn-exp-ssr" hidden><label class="optic-auto-label"><input id="exp-on-ssr" type="checkbox" disabled/>SSR風反射を有効化</label><div class="optic-slider-list"><label class="optic-slider-row" for="exp-reflect"><span>反射強度</span><output id="exp-reflect-value">60%</output><input id="exp-reflect" type="range" min="0" max="100" step="1" value="60" disabled/></label>
+<label class="optic-slider-row" for="exp-range"><span>反射範囲</span><output id="exp-range-value">50%</output><input id="exp-range" type="range" min="0" max="100" step="1" value="50" disabled/></label>
+<label class="optic-slider-row" for="exp-roughness"><span>粗さ</span><output id="exp-roughness-value">30%</output><input id="exp-roughness" type="range" min="0" max="100" step="1" value="30" disabled/></label>
+<label class="optic-slider-row" for="exp-distortion"><span>反射の歪み</span><output id="exp-distortion-value">35%</output><input id="exp-distortion" type="range" min="0" max="100" step="1" value="35" disabled/></label>
+<label class="optic-slider-row" for="exp-reflectPrecision"><span>反射精度</span><output id="exp-reflectPrecision-value">50%</output><input id="exp-reflectPrecision" type="range" min="0" max="100" step="1" value="50" disabled/></label></div></div></section>
+            <section class="exp-child" data-exp-acc="fresnel"><h3 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-exp-fresnel" aria-expanded="false" aria-controls="acc-body-exp-fresnel"><span class="acc-title">フレネル風反射</span><span class="val" id="exp-state-fresnel">OFF</span><span class="acc-mark" aria-hidden="true">＋</span></button><button type="button" class="acc-glossary" data-glossary-open="fresnel" aria-label="フレネル風反射の用語解説">?</button></h3><div class="acc-body exp-child-body" id="acc-body-exp-fresnel" role="region" aria-labelledby="acc-btn-exp-fresnel" hidden><label class="optic-auto-label"><input id="exp-on-fresnel" type="checkbox" disabled/>フレネル風反射を有効化</label><div class="optic-slider-list"><label class="optic-slider-row" for="exp-fresnelStrength"><span>フレネル強度</span><output id="exp-fresnelStrength-value">55%</output><input id="exp-fresnelStrength" type="range" min="0" max="100" step="1" value="55" disabled/></label></div></div></section>
+            <section class="exp-child" data-exp-acc="gi"><h3 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-exp-gi" aria-expanded="false" aria-controls="acc-body-exp-gi"><span class="acc-title">擬似グローバルイルミネーション</span><span class="val" id="exp-state-gi">OFF</span><span class="acc-mark" aria-hidden="true">＋</span></button><button type="button" class="acc-glossary" data-glossary-open="gi" aria-label="擬似グローバルイルミネーションの用語解説">?</button></h3><div class="acc-body exp-child-body" id="acc-body-exp-gi" role="region" aria-labelledby="acc-btn-exp-gi" hidden><label class="optic-auto-label"><input id="exp-on-gi" type="checkbox" disabled/>擬似グローバルイルミネーションを有効化</label><div class="optic-slider-list"><label class="optic-slider-row" for="exp-giStrength"><span>間接光強度</span><output id="exp-giStrength-value">55%</output><input id="exp-giStrength" type="range" min="0" max="100" step="1" value="55" disabled/></label>
+<label class="optic-slider-row" for="exp-giColor"><span>色移り</span><output id="exp-giColor-value">65%</output><input id="exp-giColor" type="range" min="0" max="100" step="1" value="65" disabled/></label>
+<label class="optic-slider-row" for="exp-giDistance"><span>間接光距離</span><output id="exp-giDistance-value">50%</output><input id="exp-giDistance" type="range" min="0" max="100" step="1" value="50" disabled/></label>
+<label class="optic-slider-row" for="exp-giSpread"><span>拡散</span><output id="exp-giSpread-value">45%</output><input id="exp-giSpread" type="range" min="0" max="100" step="1" value="45" disabled/></label>
+<label class="optic-slider-row" for="exp-giPrecision"><span>蓄積精度</span><output id="exp-giPrecision-value">50%</output><input id="exp-giPrecision" type="range" min="0" max="100" step="1" value="50" disabled/></label></div></div></section>
+            <section class="exp-child" data-exp-acc="volume"><h3 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-exp-volume" aria-expanded="false" aria-controls="acc-body-exp-volume"><span class="acc-title">擬似ボリューメトリックライト</span><span class="val" id="exp-state-volume">OFF</span><span class="acc-mark" aria-hidden="true">＋</span></button><button type="button" class="acc-glossary" data-glossary-open="volume-light" aria-label="擬似ボリューメトリックライトの用語解説">?</button></h3><div class="acc-body exp-child-body" id="acc-body-exp-volume" role="region" aria-labelledby="acc-btn-exp-volume" hidden><label class="optic-auto-label"><input id="exp-on-volume" type="checkbox" disabled/>擬似ボリューメトリックライトを有効化</label><div class="optic-slider-list"><label class="optic-slider-row" for="exp-volumeStrength"><span>光の筋</span><output id="exp-volumeStrength-value">45%</output><input id="exp-volumeStrength" type="range" min="0" max="100" step="1" value="45" disabled/></label>
+<label class="optic-slider-row" for="exp-volumeWidth"><span>光の筋の幅</span><output id="exp-volumeWidth-value">35%</output><input id="exp-volumeWidth" type="range" min="0" max="100" step="1" value="35" disabled/></label>
+<label class="optic-slider-row" for="exp-fog"><span>光の霧</span><output id="exp-fog-value">30%</output><input id="exp-fog" type="range" min="0" max="100" step="1" value="30" disabled/></label></div></div></section>
+            <section class="exp-child" data-exp-acc="film"><h3 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-exp-film" aria-expanded="false" aria-controls="acc-body-exp-film"><span class="acc-title">薄膜干渉</span><span class="val" id="exp-state-film">OFF</span><span class="acc-mark" aria-hidden="true">＋</span></button><button type="button" class="acc-glossary" data-glossary-open="thin-film" aria-label="薄膜干渉の用語解説">?</button></h3><div class="acc-body exp-child-body" id="acc-body-exp-film" role="region" aria-labelledby="acc-btn-exp-film" hidden><label class="optic-auto-label"><input id="exp-on-film" type="checkbox" disabled/>薄膜干渉を有効化</label><div class="optic-slider-list"><label class="optic-slider-row" for="exp-filmStrength"><span>虹色反射強度</span><output id="exp-filmStrength-value">55%</output><input id="exp-filmStrength" type="range" min="0" max="100" step="1" value="55" disabled/></label>
+<label class="optic-slider-row" for="exp-thickness"><span>膜厚</span><output id="exp-thickness-value">50%</output><input id="exp-thickness" type="range" min="0" max="100" step="1" value="50" disabled/></label>
+<label class="optic-slider-row" for="exp-filmAngle"><span>角度への反応</span><output id="exp-filmAngle-value">55%</output><input id="exp-filmAngle" type="range" min="0" max="100" step="1" value="55" disabled/></label></div></div></section>
+            <section class="exp-child" data-exp-acc="multi"><h3 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-exp-multi" aria-expanded="false" aria-controls="acc-body-exp-multi"><span class="acc-title">多重反射</span><span class="val" id="exp-state-multi">OFF</span><span class="acc-mark" aria-hidden="true">＋</span></button><button type="button" class="acc-glossary" data-glossary-open="multi-reflection" aria-label="多重反射の用語解説">?</button></h3><div class="acc-body exp-child-body" id="acc-body-exp-multi" role="region" aria-labelledby="acc-btn-exp-multi" hidden><label class="optic-auto-label"><input id="exp-on-multi" type="checkbox" disabled/>多重反射を有効化</label><div class="optic-slider-list"><label class="optic-slider-row" for="exp-bounces"><span>反射回数</span><output id="exp-bounces-value">2回</output><input id="exp-bounces" type="range" min="1" max="4" step="1" value="2" disabled/></label>
+<label class="optic-slider-row" for="exp-multiStrength"><span>再反射強度</span><output id="exp-multiStrength-value">55%</output><input id="exp-multiStrength" type="range" min="0" max="100" step="1" value="55" disabled/></label>
+<label class="optic-slider-row" for="exp-multiDecay"><span>反射ごとの減衰</span><output id="exp-multiDecay-value">55%</output><input id="exp-multiDecay" type="range" min="0" max="100" step="1" value="55" disabled/></label>
+<label class="optic-slider-row" for="exp-multiColor"><span>色の伝播</span><output id="exp-multiColor-value">65%</output><input id="exp-multiColor" type="range" min="0" max="100" step="1" value="65" disabled/></label>
+<label class="optic-slider-row" for="exp-multiPrecision"><span>反射精度</span><output id="exp-multiPrecision-value">40%</output><input id="exp-multiPrecision" type="range" min="0" max="100" step="1" value="40" disabled/></label></div></div></section>
+            <button type="button" id="expReset">実験的機能を初期状態に戻す</button>
+            <p class="note">端末設定として保存し、レシピには含めません。内部ビューは実物セルのみ対応。高品質撮影では精度を上げます。多重反射は最大4回です。</p>
+          </div>
+        </div>
+
+        <div class="group acc" data-acc="performance">
+          <h2 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-performance" aria-expanded="false" aria-controls="acc-body-performance"><span class="acc-title">負荷・パフォーマンス</span><span class="acc-mark" aria-hidden="true">＋</span></button><button type="button" class="acc-glossary" data-glossary-open="performance" aria-label="負荷・パフォーマンスの用語解説">?</button></h2>
+          <div class="acc-body" id="acc-body-performance" role="region" aria-labelledby="acc-btn-performance" hidden>
+            <label class="optic-auto-label"><input id="opticAuto" type="checkbox"/>動作が重いとき演出を自動調整</label>
+            <p id="opticEffective" class="note" role="status">バランス</p>
+            <p id="opticFPS" class="note" role="status">FPS：計測中</p>
+            <p id="opticStatus" class="note" role="status"></p>
+            <p class="note">高負荷演出を段階的に抑えます。レシピと欠片は変更しません。</p>
+          </div>
+        </div>
+
+        <p id="storageSaveState" class="note" role="status" aria-live="polite">端末保存：準備中</p>
+        <p id="storageStatus" role="status"></p>
+        <button type="button" id="storageBackup" hidden>保存先の原本を控える</button>
+        <button type="button" id="storageReload" hidden>保存済みデータを再読み込み</button>
+        <div class="toolbox-storage-block" id="toolboxStorageBlock">
+          <div class="group acc" data-acc="storage">
+            <h2 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-storage" aria-expanded="false" aria-controls="acc-body-storage"><span class="acc-title">端末保存・バックアップ</span><span class="acc-mark" aria-hidden="true">＋</span></button></h2>
+            <div class="acc-body storage-tools" id="acc-body-storage" role="region" aria-labelledby="acc-btn-storage" hidden>
+          <div class="storage-update">
+            <p id="storageBackend" class="note" role="status">保存方式を確認しています…</p>
+            <p id="storageMigrationInfo" class="note">画像と作品を分けて端末内に保存する方式へ更新できます。更新前の原本は残ります。先にJSONを書き出せます。ほかのタブは閉じてから開始してください。</p>
+            <button type="button" id="storageUpgrade" disabled>保存方式を更新</button>
+            <button type="button" id="storageResume" hidden>中断した更新を再試行</button>
+            <button type="button" id="storageCancelUpdate" hidden>仮保存前の更新を取りやめる</button>
+          </div>
+          <div class="actions storage-main-actions">
+            <button type="button" id="storageExport">今の作品を書き出す</button>
+          </div>
+          <label for="storageImport">バックアップを読み込む（JSON）</label>
+          <input type="file" id="storageImport" accept=".json,application/json" />
+          <p class="note">別のタブとの競合時は上書きを停止します。保存中・未保存の表示を確認し、置き換える前に今の作品と保存先の原本を控えてください。保護のため停止中のJSON読み込みは画面内だけに反映し、保存先を上書きしません。</p>
+          <details id="storageRecoveryTools" class="storage-recovery" open>
+            <summary>復旧・更新前の原本</summary>
+            <button type="button" id="storageRetainedPrevious" hidden>退避した旧方式の復旧原本を書き出す</button>
+            <div class="actions">
+            <button type="button" id="storagePrevious">復旧用原本を書き出す</button>
+            <button type="button" id="storageRepair">今の作品で保存先を復旧</button>
+            <button type="button" id="storageClearPrevious">復旧用原本を削除</button>
+          </div>
+          <div id="storageDatabaseTools" hidden>
+            <div class="actions">
+              <button type="button" id="storageSavedExport">新方式側の作品を書き出す</button>
+              <button type="button" id="storageLegacyCurrent">更新前の原本を書き出す</button>
+              <button type="button" id="storageLegacyRecovery">更新前の復旧用原本を書き出す</button>
+            </div>
+            <p class="note">更新前の原本と、全置換前の作品は別に保持します。「全置換前の作品を削除」で更新前の原本は削除されません。</p>
+          </div>
+          </details>
+            </div>
+          </div>
+        </div>
+        <div class="group acc" data-acc="finish">
+          <h2 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-finish" aria-expanded="true" aria-controls="acc-body-finish"><span class="acc-title">仕上げ</span><span class="acc-mark" aria-hidden="true">−</span></button><button type="button" class="acc-glossary" data-glossary-open="finish" aria-label="仕上げの用語解説">?</button></h2>
+          <div class="acc-body" id="acc-body-finish" role="region" aria-labelledby="acc-btn-finish">
+          <div class="actions">
+            <button type="button" id="shakeBtn">筒を振る</button>
+            <button type="button" id="addBtn">欠片を足す</button>
+            <button type="button" id="soundBtn" aria-pressed="false">音 なし</button>
+            <button type="button" id="pauseBtn" aria-pressed="false">止める</button>
+            <button type="button" id="mutateBtn">少し変異させる</button>
+            <button type="button" id="captureBtn" class="primary">この瞬間を切り取る</button>
+          </div>
+          <details class="capture-options"><summary>切り取り設定（サイズ・形式）</summary>
+            <div id="captureFourOptions" hidden>
+            <label for="captureTarget">4層分割の撮影対象</label>
+            <select id="captureTarget" disabled><option value="all">全体（4層＋中央合成）</option><option value="layers">各層のみ（2×2）</option><option value="composite">合成のみ</option></select>
+            <p class="note">各層・合成のみは文字ラベルなしで撮影します。透過PNGなら筒の外側を透明にできます。</p>
+            </div>
+            <label for="captureFit">切り取り範囲</label>
+            <select id="captureFit"><option value="standard">標準（正方形）</option><option value="auto">自動フィット（余白約5%ずつ）</option></select>
+            <label for="captureSize">出力サイズ（長辺）</label>
+            <select id="captureSize"><option value="720">720 px</option><option value="1024">1024 px</option></select>
+            <label for="captureRenderQuality">撮影時の画質</label>
+            <select id="captureRenderQuality">
+              <option value="screen">画面と同じ</option>
+              <option value="high">高品質で再描画（撮影時のみ）</option>
+            </select>
+            <p class="note">高品質は撮影時だけ極み美麗相当で再描画します。作品と普段の画質設定は変わりません。大きい画像は保存上限に注意してください。</p>
+            <label for="captureFormat">画像形式</label>
+            <select id="captureFormat"><option value="jpeg">JPEG</option><option value="png">PNG</option></select>
+            <label for="captureBackground">PNGの背景</label>
+            <select id="captureBackground" disabled><option value="dark">黒系背景</option><option value="transparent">透明</option></select>
+            <p class="note">自動フィットは外枠を含め、分割・二筒は配置に合わせます。断面・全面タイルは画面全体を保持します。PNG透過でも分割・断面・タイルの描画済み背景は残ります。大きなPNGは端末保存容量にご注意ください。</p>
+          </details>
+          <p class="recipe-msg" id="captureStatus" role="status" aria-live="polite"></p>
+          <button type="button" id="captureOpenBook" hidden>模様図鑑を開く</button>
+          <div class="volume-control">
+            <label for="volume">音量 <output id="volumeVal" for="volume">30%</output></label>
+            <input type="range" id="volume" min="0" max="100" step="1" value="30" />
+          </div>
+          <p class="recipe-msg" id="mutateMsg" role="status"></p>
+          </div>
+        </div>
+
+        <div class="group acc" data-acc="seg">
+          <h2 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-seg" aria-expanded="false" aria-controls="acc-body-seg"><span class="acc-title">筒の仕掛け</span><span class="val" id="segVal">12分割</span><span class="acc-mark" aria-hidden="true">＋</span></button><button type="button" class="acc-glossary" data-glossary-open="segments" aria-label="分割数の用語解説">?</button></h2>
+          <div class="acc-body" id="acc-body-seg" role="region" aria-labelledby="acc-btn-seg" hidden>
+          <div class="chips" role="group" aria-label="分割数">
+            <button type="button" data-seg="3" aria-pressed="false">3分割</button>
+            <button type="button" data-seg="4" aria-pressed="false">4分割</button>
+            <button type="button" data-seg="6" aria-pressed="false">6分割</button>
+            <button type="button" data-seg="8" aria-pressed="false">8分割</button>
+            <button type="button" data-seg="10" aria-pressed="false">10分割</button>
+            <button type="button" data-seg="12" aria-pressed="true">12分割</button>
+            <button type="button" data-seg="16" aria-pressed="false">16分割</button>
+            <button type="button" data-seg="20" aria-pressed="false">20分割</button>
+            <button type="button" data-seg="24" aria-pressed="false">24分割</button>
+          </div>
+          <details class="shape-category" id="denseSegments"><summary>高密度分割（試験的）</summary><div class="chips" role="group" aria-label="高密度分割"><button type="button" data-seg="30" aria-pressed="false">30分割</button><button type="button" data-seg="36" aria-pressed="false">36分割</button><button type="button" data-seg="42" aria-pressed="false">42分割</button><button type="button" data-seg="48" aria-pressed="false">48分割</button></div><p class="note">25〜48分割は描画負荷が高くなり、欠片の輪郭が鏡で細かく切り取られます。重い場合は24以下へ戻すか、描画品質を軽量にしてください。</p></details>
+          <p class="note">自由な整数指定は「鏡の角度」で行えます。</p>
+          </div>
+        </div>
+
+        <div class="group acc" data-acc="mirror">
+          <h2 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-mirror" aria-expanded="false" aria-controls="acc-body-mirror"><span class="acc-title">鏡システム</span><span class="val" id="mirrorVal">二枚鏡</span><span class="acc-mark" aria-hidden="true">＋</span></button><button type="button" class="acc-glossary" data-glossary-open="mirror" aria-label="鏡システムの用語解説">?</button></h2>
+          <div class="acc-body" id="acc-body-mirror" role="region" aria-labelledby="acc-btn-mirror" hidden>
+          <div class="chips" role="group" aria-label="鏡システム">
+            <button type="button" class="chip" data-mirror="two" aria-pressed="true">二枚鏡</button>
+            <button type="button" class="chip" data-mirror="three" aria-pressed="false">三枚鏡・全面タイル</button>
+            <button type="button" class="chip" data-mirror="four" aria-pressed="false">四枚鏡・四角タイル</button>
+            <button type="button" class="chip" data-mirror="taper" aria-pressed="false">先細り鏡・球面</button>
+          </div>
+          <p style="font-size:0.76rem; color:var(--ink-soft); line-height:1.7; margin:0.5rem 0 0;">三枚鏡と四枚鏡は模様が画面いっぱいに敷き詰められ、先細り鏡は球面に映したように膨らんで見えます。</p>
+          </div>
+        </div>
+
+        <div class="group acc" data-acc="angle">
+          <h2 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-angle" aria-expanded="false" aria-controls="acc-body-angle"><span class="acc-title">鏡の角度</span><span class="val" id="angleVal">12.0 分割</span><span class="acc-mark" aria-hidden="true">＋</span></button><button type="button" class="acc-glossary" data-glossary-open="angle" aria-label="鏡の角度の用語解説">?</button></h2>
+          <div class="acc-body" id="acc-body-angle" role="region" aria-labelledby="acc-btn-angle" hidden>
+          <input type="range" id="angle" min="3" max="48" step="1" value="12" aria-label="鏡の角度（分割数）" />
+          <p id="denseWarning" class="note" role="status" hidden>高密度分割：描画負荷が増えます。欠片サイズを小さくすることも有効です。</p>
+          <p class="note">二枚鏡・先細り鏡の分割数を3〜48の整数で調整できます。25以上は試験的な高密度設定です。偶数は鏡映し、奇数は回転対称。三枚鏡は6分割、四枚鏡は4分割で固定です。</p>
+          </div>
+        </div>
+
+        <div class="group acc" data-acc="object">
+          <h2 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-object" aria-expanded="false" aria-controls="acc-body-object"><span class="acc-title">オブジェクト</span><span class="val" id="objectVal">セル式</span><span class="acc-mark" aria-hidden="true">＋</span></button><button type="button" class="acc-glossary" data-glossary-open="object" aria-label="オブジェクトの用語解説">?</button></h2>
+          <div class="acc-body" id="acc-body-object" role="region" aria-labelledby="acc-btn-object" hidden>
+          <div class="chips" role="group" aria-label="オブジェクトの仕組み">
+            <button type="button" class="chip" data-object="cell" aria-pressed="true">セル式</button>
+            <button type="button" class="chip" data-object="drum" aria-pressed="false">ドラム式</button>
+            <button type="button" class="chip" data-object="wand" aria-pressed="false">ワンド式</button>
+            <button type="button" class="chip" data-object="marble" aria-pressed="false">マーブル式</button>
+          </div>
+          <div id="wandTools" style="display:none; margin-top:0.55rem;">
+            <div class="actions" style="grid-template-columns:1fr;">
+              <button type="button" id="wandFlip">ワンドをひっくり返す</button>
+            </div>
+            <p style="font-size:0.76rem; color:var(--ink-soft); line-height:1.7; margin:0.45rem 0 0;">オイルと欠片の詰まった棒。ひっくり返すと欠片が反対側へ流れ落ちます。</p>
+          </div>
+          </div>
+        </div>
+
+        <div class="group acc" data-acc="cell">
+          <h2 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-cell" aria-expanded="false" aria-controls="acc-body-cell"><span class="acc-title">セル交換</span><span class="acc-mark" aria-hidden="true">＋</span></button><button type="button" class="acc-glossary" data-glossary-open="exchange" aria-label="セル交換の用語解説">?</button></h2>
+          <div class="acc-body" id="acc-body-cell" role="region" aria-labelledby="acc-btn-cell" hidden>
+          <div class="palettes" id="cells"></div>
+          <p style="font-size:0.76rem; color:var(--ink-soft); line-height:1.7; margin:0.5rem 0 0;">オブジェクトセルを丸ごと差し替えると、色・形・質感・流れがひと揃いで入れ替わります。</p>
+          </div>
+        </div>
+
+        <div class="group acc" data-acc="parlor">
+          <h2 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-parlor" aria-expanded="false" aria-controls="acc-body-parlor"><span class="acc-title">扱い方</span><span class="acc-mark" aria-hidden="true">＋</span></button><button type="button" class="acc-glossary" data-glossary-open="parlor" aria-label="パーラー（台座付き）の用語解説">?</button></h2>
+          <div class="acc-body" id="acc-body-parlor" role="region" aria-labelledby="acc-btn-parlor" hidden>
+          <div class="seg" role="group" aria-label="台座の有無">
+            <button type="button" id="parlorOff" aria-pressed="true">手持ち</button>
+            <button type="button" id="parlorOn" aria-pressed="false">台座付き・パーラー</button>
+          </div>
+          <p style="font-size:0.76rem; color:var(--ink-soft); line-height:1.7; margin:0.5rem 0 0;">台座付きでは筒が固定され、中のセルだけが静かに回ります。</p>
+          </div>
+        </div>
+
+        <div class="group acc" data-acc="mode">
+          <h2 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-mode" aria-expanded="false" aria-controls="acc-body-mode"><span class="acc-title">筒の中身</span><span class="acc-mark" aria-hidden="true">＋</span></button><button type="button" class="acc-glossary" data-glossary-open="dry" aria-label="ドライ式の用語解説">?</button></h2>
+          <div class="acc-body" id="acc-body-mode" role="region" aria-labelledby="acc-btn-mode" hidden>
+          <div class="seg" role="group" aria-label="ドライかオイルか">
+            <button type="button" id="modeDry" aria-pressed="true">ドライ式</button>
+            <button type="button" id="modeOil" aria-pressed="false">オイル式</button>
+          </div>
+          </div>
+        </div>
+
+        <div class="group acc" data-acc="visc">
+          <h2 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-visc" aria-expanded="false" aria-controls="acc-body-visc"><span class="acc-title">粘度</span><span class="val" id="viscVal">ほどほど</span><span class="acc-mark" aria-hidden="true">＋</span></button><button type="button" class="acc-glossary" data-glossary-open="viscosity" aria-label="粘度の用語解説">?</button></h2>
+          <div class="acc-body" id="acc-body-visc" role="region" aria-labelledby="acc-btn-visc" hidden>
+          <input type="range" id="viscosity" min="0" max="100" value="55" aria-label="オイルの粘度" />
+          <p style="font-size:0.76rem; color:var(--ink-soft); line-height:1.7; margin:0.4rem 0 0;">オイル式では欠片が液体に沈み、粘度が高いほどゆっくり漂います。</p>
+          </div>
+        </div>
+
+        <div class="group acc" data-acc="shell">
+          <h2 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-shell" aria-expanded="false" aria-controls="acc-body-shell"><span class="acc-title">筒の外装</span><span class="val" id="shellVal">真鍮</span><span class="acc-mark" aria-hidden="true">＋</span></button><button type="button" class="acc-glossary" data-glossary-open="shell" aria-label="筒の外装の用語解説">?</button></h2>
+          <div class="acc-body" id="acc-body-shell" role="region" aria-labelledby="acc-btn-shell" hidden>
+          <div class="seg" role="group" aria-label="筒の外装" style="flex-wrap:wrap;">
+            <button type="button" data-shell="brass" aria-pressed="true">真鍮</button>
+            <button type="button" data-shell="wood" aria-pressed="false">木</button>
+            <button type="button" data-shell="lacquer" aria-pressed="false">漆</button>
+            <button type="button" data-shell="glass" aria-pressed="false">硝子</button>
+          </div>
+          <p style="font-size:0.76rem; color:var(--ink-soft); line-height:1.7; margin:0.5rem 0 0;">外装で枠の見た目と、欠片が当たるチリンの音色が変わります。</p>
+          </div>
+        </div>
+
+        <div class="group acc" data-acc="pieces">
+          <h2 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-pieces" aria-expanded="false" aria-controls="acc-body-pieces"><span class="acc-title">欠片</span><span class="val" id="countVal">26 個</span><span class="acc-mark" aria-hidden="true">＋</span></button><button type="button" class="acc-glossary" data-glossary-open="pieces" aria-label="欠片の用語解説">?</button></h2>
+          <div class="acc-body" id="acc-body-pieces" role="region" aria-labelledby="acc-btn-pieces" hidden>
+          <input type="range" id="count" min="8" max="56" value="26" aria-label="欠片の数" />
+          <div class="shape-browser-toolbar" role="search" aria-label="欠片の形を探す">
+            <label for="shapeSearch">形の名前で探す</label>
+            <input type="search" id="shapeSearch" placeholder="例：紅葉、もみじ、maple" autocomplete="off" />
+            <div class="shape-browser-row">
+              <label for="shapeFamilyFilter">カテゴリ
+                <select id="shapeFamilyFilter">
+                  <option value="all">すべて</option>
+                  <option value="base">基本形状（6種）</option><option value="geom">幾何学（4種）</option>
+                  <option value="decor">装飾（3種）</option><option value="crystal">硝子・結晶（3種）</option>
+                  <option value="nature">自然（2種）</option><option value="craft">幾何学・工芸（4種）</option>
+                  <option value="japanese">自然・和の意匠（5種）</option><option value="flow">流線・装飾（3種）</option>
+                  <option value="new1">新しい輪郭（7種）</option><option value="new2">花・伝統意匠（4種）</option>
+                  <option value="new3">結びの意匠（1種）</option>
+                </select>
+              </label>
+              <label class="shape-browser-selected" for="shapeSelectedOnly"><input type="checkbox" id="shapeSelectedOnly" />選択中のみ</label>
+              <button type="button" id="shapeClearFilters">条件をクリア</button>
+            </div>
+            <p id="shapeFilterStatus" class="shape-browser-count" role="status" aria-live="polite">42 / 42種類を表示</p>
+          </div>
+          <div class="chips" id="shapeBasicGroup" data-shape-group="base" role="group" aria-label="欠片の形" style="margin-top:0.4rem;">
+            <button type="button" class="chip" data-shape="circle" data-shape-family="base" aria-pressed="true">丸</button>
+            <button type="button" class="chip" data-shape="triangle" data-shape-family="base" aria-pressed="true">三角</button>
+            <button type="button" class="chip" data-shape="diamond" data-shape-family="base" aria-pressed="true">菱</button>
+            <button type="button" class="chip" data-shape="star" data-shape-family="base" aria-pressed="true">星</button>
+            <button type="button" class="chip" data-shape="drop" data-shape-family="base" aria-pressed="true">しずく</button>
+            <button type="button" class="chip" data-shape="petal" data-shape-family="base" aria-pressed="false">花びら</button>
+          </div>
+          <details class="shape-category" data-shape-group="geom"><summary>幾何学（4種）</summary><div class="chips" role="group" aria-label="幾何学の欠片"><button type="button" class="chip" data-shape="square" data-shape-family="geom" aria-pressed="false">四角</button><button type="button" class="chip" data-shape="hexagon" data-shape-family="geom" aria-pressed="false">六角形</button><button type="button" class="chip" data-shape="octagon" data-shape-family="geom" aria-pressed="false">八角形</button><button type="button" class="chip" data-shape="cross" data-shape-family="geom" aria-pressed="false">十字</button></div></details>
+          <details class="shape-category" data-shape-group="decor"><summary>装飾（3種）</summary><div class="chips" role="group" aria-label="装飾の欠片"><button type="button" class="chip" data-shape="crescent" data-shape-family="decor" aria-pressed="false">三日月</button><button type="button" class="chip" data-shape="heart" data-shape-family="decor" aria-pressed="false">ハート</button><button type="button" class="chip" data-shape="ring" data-shape-family="decor" aria-pressed="false">リング</button></div></details>
+          <details class="shape-category" data-shape-group="crystal"><summary>硝子・結晶（3種）</summary><div class="chips" role="group" aria-label="硝子・結晶の欠片"><button type="button" class="chip" data-shape="needle" data-shape-family="crystal" aria-pressed="false">針状硝子</button><button type="button" class="chip" data-shape="crystal" data-shape-family="crystal" aria-pressed="false">結晶</button><button type="button" class="chip" data-shape="irregular" data-shape-family="crystal" aria-pressed="false">不定形硝子</button></div></details>
+          <details class="shape-category" data-shape-group="nature"><summary>自然（2種）</summary><div class="chips" role="group" aria-label="自然の欠片"><button type="button" class="chip" data-shape="butterfly" data-shape-family="nature" aria-pressed="false">蝶</button><button type="button" class="chip" data-shape="leaf" data-shape-family="nature" aria-pressed="false">葉</button></div></details>
+          <details class="shape-category" data-shape-group="craft"><summary>幾何学・工芸（4種）</summary><div class="chips" role="group" aria-label="幾何学・工芸の欠片"><button type="button" class="chip" data-shape="pentagon" data-shape-family="craft" aria-pressed="false">五角形</button><button type="button" class="chip" data-shape="gear" data-shape-family="craft" aria-pressed="false">歯車</button><button type="button" class="chip" data-shape="rectangle" data-shape-family="craft" aria-pressed="false">長方形</button><button type="button" class="chip" data-shape="ellipse" data-shape-family="craft" aria-pressed="false">楕円</button></div></details>
+          <details class="shape-category" data-shape-group="japanese"><summary>自然・和の意匠（5種）</summary><div class="chips" role="group" aria-label="自然・和の意匠の欠片"><button type="button" class="chip" data-shape="snowflake" data-shape-family="japanese" aria-pressed="false">雪の結晶</button><button type="button" class="chip" data-shape="sakura" data-shape-family="japanese" aria-pressed="false">桜</button><button type="button" class="chip" data-shape="feather" data-shape-family="japanese" aria-pressed="false">羽根</button><button type="button" class="chip" data-shape="fan" data-shape-family="japanese" aria-pressed="false">扇</button><button type="button" class="chip" data-shape="magatama" data-shape-family="japanese" aria-pressed="false">勾玉</button></div></details>
+          <details class="shape-category" data-shape-group="flow"><summary>流線・装飾（3種）</summary><div class="chips" role="group" aria-label="流線・装飾の欠片"><button type="button" class="chip" data-shape="spiral" data-shape-family="flow" aria-pressed="false">螺旋</button><button type="button" class="chip" data-shape="wave" data-shape-family="flow" aria-pressed="false">波紋</button><button type="button" class="chip" data-shape="dropring" data-shape-family="flow" aria-pressed="false">雫の輪</button></div></details>
+          <details class="shape-category" data-shape-group="new1"><summary>新しい輪郭（7種）</summary><div class="chips" role="group" aria-label="新しい輪郭の欠片"><button type="button" class="chip" data-shape="maple" data-shape-family="new1" aria-pressed="false">紅葉</button><button type="button" class="chip" data-shape="lightning" data-shape-family="new1" aria-pressed="false">稲妻</button><button type="button" class="chip" data-shape="chevron" data-shape-family="new1" aria-pressed="false">矢羽根</button><button type="button" class="chip" data-shape="clover" data-shape-family="new1" aria-pressed="false">四つ葉のクローバー</button><button type="button" class="chip" data-shape="shell-shard" data-shape-family="new1" aria-pressed="false">貝殻</button><button type="button" class="chip" data-shape="breaker" data-shape-family="new1" aria-pressed="false">波頭</button><button type="button" class="chip" data-shape="fourray" data-shape-family="new1" aria-pressed="false">四光星</button></div></details>
+          <details class="shape-category" data-shape-group="new2"><summary>花・伝統意匠（4種）</summary><div class="chips" role="group" aria-label="花と伝統意匠の欠片"><button type="button" class="chip" data-shape="morningglory" data-shape-family="new2" aria-pressed="false">朝顔</button><button type="button" class="chip" data-shape="snowring" data-shape-family="new2" aria-pressed="false">雪輪</button><button type="button" class="chip" data-shape="beads" data-shape-family="new2" aria-pressed="false">連珠</button><button type="button" class="chip" data-shape="asanoha" data-shape-family="new2" aria-pressed="false">麻の葉</button></div></details>
+          <details class="shape-category" data-shape-group="new3"><summary>結びの意匠（1種）</summary><div class="chips" role="group" aria-label="結びの意匠の欠片"><button type="button" class="chip" data-shape="mizuhiki" data-shape-family="new3" aria-pressed="false">水引結び</button></div></details>
+          </div>
+        </div>
+
+        <div class="group acc" data-acc="fragment-size">
+          <h2 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-fragment-size" aria-expanded="false" aria-controls="acc-body-fragment-size"><span class="acc-title">欠片のサイズ</span><span class="val" id="sizeDesignVal">標準</span><span class="acc-mark" aria-hidden="true">＋</span></button><button type="button" class="acc-glossary" data-glossary-open="fragment-size" aria-label="欠片のサイズの用語解説">?</button></h2>
+          <div class="acc-body" id="acc-body-fragment-size" role="region" aria-labelledby="acc-btn-fragment-size" hidden>
+            <div class="fragment-size-fields">
+              <label>設定する層<select id="sizeScope"><option value="all">全層共通</option><option value="0">第1層</option><option value="1">第2層</option><option value="2">第3層</option><option value="3">第4層</option><option value="4">第5層</option></select></label>
+              <p class="note" id="sizeRuleInfo"></p>
+              <label>大きさ <output id="sizeScaleVal">100%</output><input id="sizeScale" type="range" min="25" max="175" step="1" value="100"/></label>
+              <label>ばらつき <output id="sizeSpreadVal">100%</output><input id="sizeSpread" type="range" min="0" max="150" step="1" value="100"/></label>
+              <p class="note" id="sizeRangeVal"></p>
+              <div class="actions"><button type="button" id="sizeApply">サイズを適用</button><button type="button" id="sizeReset">標準／共通に戻す</button></div>
+              <p class="note">0%のばらつきで均一になります。全層共通の変更は層別指定を優先します。調律中は未固定の選択層だけ編集可能です。個数は8〜56個のままです。二の筒は標準サイズです。</p>
+              <p id="sizeStatus" class="recipe-msg" role="status"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="group acc" data-acc="palette">
+          <h2 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-palette" aria-expanded="false" aria-controls="acc-body-palette"><span class="acc-title">色硝子</span><span class="acc-mark" aria-hidden="true">＋</span></button><button type="button" class="acc-glossary" data-glossary-open="palette" aria-label="色硝子（パレット）の用語解説">?</button></h2>
+          <div class="acc-body" id="acc-body-palette" role="region" aria-labelledby="acc-btn-palette" hidden>
+          <div class="palettes" id="palettes"></div>
+          </div>
+        </div>
+
+        <div class="group acc" data-acc="fragment">
+          <h2 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-fragment" aria-expanded="false" aria-controls="acc-body-fragment"><span class="acc-title">フラグメントカラー</span><span class="val" id="fragmentVal">オフ</span><span class="acc-mark" aria-hidden="true">＋</span></button><button type="button" class="acc-glossary" data-glossary-open="fragment" aria-label="フラグメントカラーの用語解説">?</button></h2>
+          <div class="acc-body" id="acc-body-fragment" role="region" aria-labelledby="acc-btn-fragment" hidden>
+            <p class="note">欠片の素材色を形状・層別に指定します。未指定は共通設定、さらに未指定は通常パレットを使用します。</p>
+            <div class="actions"><button type="button" id="fragmentToggle" aria-pressed="false">フラグメントカラー：オフ</button></div>
+            <div id="fragmentTools" hidden>
+              <div class="fragment-selects"><label>設定する層<select id="fragmentScope"><option value="all">全層共通</option><option value="0">第1層</option><option value="1">第2層</option><option value="2">第3層</option><option value="3">第4層</option><option value="4">第5層</option></select></label>
+              <label>欠片の種類<select id="fragmentShape"><option value="circle">丸</option><option value="triangle">三角</option><option value="diamond">菱</option><option value="star">星</option><option value="drop">しずく</option><option value="petal">花びら</option><option value="square">四角</option><option value="hexagon">六角形</option><option value="octagon">八角形</option><option value="crescent">三日月</option><option value="heart">ハート</option><option value="cross">十字</option><option value="needle">針状硝子</option><option value="crystal">結晶</option><option value="irregular">不定形硝子</option><option value="ring">リング</option><option value="butterfly">蝶</option><option value="leaf">葉</option><option value="snowflake">雪の結晶</option><option value="sakura">桜</option><option value="pentagon">五角形</option><option value="gear">歯車</option><option value="feather">羽根</option><option value="rectangle">長方形</option><option value="spiral">螺旋</option><option value="wave">波紋</option><option value="fan">扇</option><option value="magatama">勾玉</option><option value="dropring">雫の輪</option><option value="ellipse">楕円</option><option value="maple">紅葉</option><option value="lightning">稲妻</option><option value="chevron">矢羽根</option><option value="clover">四つ葉のクローバー</option><option value="shell-shard">貝殻</option><option value="breaker">波頭</option><option value="fourray">四光星</option><option value="morningglory">朝顔</option><option value="snowring">雪輪</option><option value="beads">連珠</option><option value="asanoha">麻の葉</option><option value="mizuhiki">水引結び</option></select></label></div>
+              <p id="fragmentRuleInfo" class="note"></p>
+              <div class="fragment-swatches" role="group" aria-label="登録色"><button type="button" class="chip" data-fragment-slot="0" hidden aria-pressed="false"></button><button type="button" class="chip" data-fragment-slot="1" hidden aria-pressed="false"></button><button type="button" class="chip" data-fragment-slot="2" hidden aria-pressed="false"></button><button type="button" class="chip" data-fragment-slot="3" hidden aria-pressed="false"></button><button type="button" class="chip" data-fragment-slot="4" hidden aria-pressed="false"></button><button type="button" class="chip" data-fragment-slot="5" hidden aria-pressed="false"></button><button type="button" class="chip" data-fragment-slot="6" hidden aria-pressed="false"></button><button type="button" class="chip" data-fragment-slot="7" hidden aria-pressed="false"></button></div>
+              <div class="fragment-picker">
+                <div class="fragment-wheel" id="fragmentWheel" role="slider" tabindex="0" aria-label="色相" aria-valuemin="0" aria-valuemax="359" aria-valuenow="0"><span id="fragmentWheelMarker"></span></div>
+                <div class="fragment-picker-fields">
+                  <label>色空間<select id="fragmentSpace"><option value="hsl">HSL</option><option value="oklch">OKLCH</option></select></label>
+                  <label>色相 <output id="fragmentHueVal">0°</output><input id="fragmentHue" type="range" min="0" max="359" step="1" value="0"/></label>
+                  <label><span id="fragmentSatLabel">彩度</span> <output id="fragmentSatVal">100%</output><input id="fragmentSat" type="range" min="0" max="100" step="1" value="100"/></label>
+                  <label><span id="fragmentLightLabel">明度</span> <output id="fragmentLightVal">50%</output><input id="fragmentLight" type="range" min="0" max="100" step="1" value="50"/></label>
+                  <div class="fragment-hex"><label for="fragmentNative">色</label><input type="color" id="fragmentNative" value="#ff0000"/><label for="fragmentHex">HEX</label><input type="text" id="fragmentHex" maxlength="7" value="#ff0000" spellcheck="false"/></div>
+                </div>
+              </div>
+              <div class="actions fragment-actions"><button type="button" id="fragmentAdd">色を追加</button><button type="button" id="fragmentReplace">選択色を置換</button><button type="button" id="fragmentRemove">選択色を削除</button><button type="button" id="fragmentClear">指定を解除</button></div>
+              <label>指定色の染まり<select id="fragmentDye"><option value="allow">染まりを許可</option><option value="keep">指定色を維持</option></select></label>
+              <p class="note">最大8色。登録・置換・削除時は該当する欠片だけ配色し直します。層別調律中は選択中の未固定層だけ編集できます。二の筒（見比べ用）は独自パレットのままです。</p>
+            </div>
+            <p id="fragmentStatus" class="recipe-msg" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+
+        <div class="group acc" data-acc="season">
+          <h2 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-season" aria-expanded="false" aria-controls="acc-body-season"><span class="acc-title">季節の欠片</span><span class="acc-mark" aria-hidden="true">＋</span></button><button type="button" class="acc-glossary" data-glossary-open="season" aria-label="季節の欠片の用語解説">?</button></h2>
+          <div class="acc-body" id="acc-body-season" role="region" aria-labelledby="acc-btn-season" hidden>
+          <div class="palettes" id="seasons"></div>
+          <p style="font-size:0.76rem; color:var(--ink-soft); line-height:1.7; margin:0.5rem 0 0;">季節を選ぶと、色と形がひと揃いで入れ替わります。</p>
+          </div>
+        </div>
+
+        <div class="group acc" data-acc="material">
+          <h2 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-material" aria-expanded="false" aria-controls="acc-body-material"><span class="acc-title">欠片の質感</span><span class="acc-mark" aria-hidden="true">＋</span></button><button type="button" class="acc-glossary" data-glossary-open="material" aria-label="欠片の質感の用語解説">?</button></h2>
+          <div class="acc-body" id="acc-body-material" role="region" aria-labelledby="acc-btn-material" hidden>
+          <div class="chips" role="group" aria-label="欠片の質感">
+            <button type="button" class="chip" data-mat="glow" aria-pressed="true">光る欠片</button>
+            <button type="button" class="chip" data-mat="metal" aria-pressed="true">金属の欠片</button>
+            <button type="button" class="chip" data-mat="black" aria-pressed="false">黒硝子</button>
+          </div>
+          <details class="shape-category"><summary>追加素材（12種）</summary><div class="chips" role="group" aria-label="追加素材"><button type="button" class="chip" data-mat="clear" aria-pressed="false">透明硝子</button><button type="button" class="chip" data-mat="frost" aria-pressed="false">曇り硝子</button><button type="button" class="chip" data-mat="gem" aria-pressed="false">宝石</button><button type="button" class="chip" data-mat="pearl" aria-pressed="false">真珠</button><button type="button" class="chip" data-mat="aurora" aria-pressed="false">オーロラ</button><button type="button" class="chip" data-mat="glitter" aria-pressed="false">ラメ</button><button type="button" class="chip" data-mat="mirror" aria-pressed="false">鏡面</button><button type="button" class="chip" data-mat="ceramic" aria-pressed="false">陶器</button><button type="button" class="chip" data-mat="opal" aria-pressed="false">乳白硝子</button><button type="button" class="chip" data-mat="amber" aria-pressed="false">琥珀</button><button type="button" class="chip" data-mat="foil" aria-pressed="false">箔</button><button type="button" class="chip" data-mat="polar" aria-pressed="false">偏光硝子</button></div></details><p class="note">通常硝子は常に混ざります。光る欠片・金属の欠片・黒硝子と追加素材の混合比率は自動です。詳細な指定はフラグメントマテリアルで行えます。</p>
+          </div>
+        </div>
+
+        <div class="group acc" data-acc="fragment-material">
+          <h2 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-fragment-material" aria-expanded="false" aria-controls="acc-body-fragment-material"><span class="acc-title">フラグメントマテリアル</span><span class="val" id="materialDesignVal">オフ</span><span class="acc-mark" aria-hidden="true">＋</span></button><button type="button" class="acc-glossary" data-glossary-open="fragment-material" aria-label="フラグメントマテリアルの用語解説">?</button></h2>
+          <div class="acc-body" id="acc-body-fragment-material" role="region" aria-labelledby="acc-btn-fragment-material" hidden>
+            <p class="note">素材の混合比率を形状・層ごとに指定します。100:50は2:1の重みです。すべて0にはできません。未指定は通常の質感設定に従います。</p>
+            <div class="actions"><button type="button" id="materialDesignToggle" aria-pressed="false">フラグメントマテリアル：オフ</button></div>
+            <div id="materialDesignTools" hidden>
+              <div class="fragment-selects"><label>設定する層<select id="materialScope"><option value="all">全層共通</option><option value="0">第1層</option><option value="1">第2層</option><option value="2">第3層</option><option value="3">第4層</option><option value="4">第5層</option></select></label>
+              <label>欠片の種類<select id="materialShape"><option value="*">全形状</option><option value="circle">丸</option><option value="triangle">三角</option><option value="diamond">菱</option><option value="star">星</option><option value="drop">しずく</option><option value="petal">花びら</option><option value="square">四角</option><option value="hexagon">六角形</option><option value="octagon">八角形</option><option value="crescent">三日月</option><option value="heart">ハート</option><option value="cross">十字</option><option value="needle">針状硝子</option><option value="crystal">結晶</option><option value="irregular">不定形硝子</option><option value="ring">リング</option><option value="butterfly">蝶</option><option value="leaf">葉</option><option value="snowflake">雪の結晶</option><option value="sakura">桜</option><option value="pentagon">五角形</option><option value="gear">歯車</option><option value="feather">羽根</option><option value="rectangle">長方形</option><option value="spiral">螺旋</option><option value="wave">波紋</option><option value="fan">扇</option><option value="magatama">勾玉</option><option value="dropring">雫の輪</option><option value="ellipse">楕円</option><option value="maple">紅葉</option><option value="lightning">稲妻</option><option value="chevron">矢羽根</option><option value="clover">四つ葉のクローバー</option><option value="shell-shard">貝殻</option><option value="breaker">波頭</option><option value="fourray">四光星</option><option value="morningglory">朝顔</option><option value="snowring">雪輪</option><option value="beads">連珠</option><option value="asanoha">麻の葉</option><option value="mizuhiki">水引結び</option></select></label></div>
+              <p class="note" id="materialRuleInfo"></p>
+              <div class="material-weight-grid"><label for="materialWeight0"><span>通常硝子</span><output id="materialPercent0">0%</output><input id="materialWeight0" data-material-weight="0" type="range" min="0" max="100" step="1" value="0"/></label><label for="materialWeight1"><span>光る欠片</span><output id="materialPercent1">0%</output><input id="materialWeight1" data-material-weight="1" type="range" min="0" max="100" step="1" value="0"/></label><label for="materialWeight2"><span>金属の欠片</span><output id="materialPercent2">0%</output><input id="materialWeight2" data-material-weight="2" type="range" min="0" max="100" step="1" value="0"/></label><label for="materialWeight3"><span>黒硝子</span><output id="materialPercent3">0%</output><input id="materialWeight3" data-material-weight="3" type="range" min="0" max="100" step="1" value="0"/></label><label for="materialWeight4"><span>透明硝子</span><output id="materialPercent4">0%</output><input id="materialWeight4" data-material-weight="4" type="range" min="0" max="100" step="1" value="0"/></label><label for="materialWeight5"><span>曇り硝子</span><output id="materialPercent5">0%</output><input id="materialWeight5" data-material-weight="5" type="range" min="0" max="100" step="1" value="0"/></label><label for="materialWeight6"><span>宝石</span><output id="materialPercent6">0%</output><input id="materialWeight6" data-material-weight="6" type="range" min="0" max="100" step="1" value="0"/></label><label for="materialWeight7"><span>真珠</span><output id="materialPercent7">0%</output><input id="materialWeight7" data-material-weight="7" type="range" min="0" max="100" step="1" value="0"/></label><label for="materialWeight8"><span>オーロラ</span><output id="materialPercent8">0%</output><input id="materialWeight8" data-material-weight="8" type="range" min="0" max="100" step="1" value="0"/></label><label for="materialWeight9"><span>ラメ</span><output id="materialPercent9">0%</output><input id="materialWeight9" data-material-weight="9" type="range" min="0" max="100" step="1" value="0"/></label><label for="materialWeight10"><span>鏡面</span><output id="materialPercent10">0%</output><input id="materialWeight10" data-material-weight="10" type="range" min="0" max="100" step="1" value="0"/></label><label for="materialWeight11"><span>陶器</span><output id="materialPercent11">0%</output><input id="materialWeight11" data-material-weight="11" type="range" min="0" max="100" step="1" value="0"/></label><label for="materialWeight12"><span>乳白硝子</span><output id="materialPercent12">0%</output><input id="materialWeight12" data-material-weight="12" type="range" min="0" max="100" step="1" value="0"/></label><label for="materialWeight13"><span>琥珀</span><output id="materialPercent13">0%</output><input id="materialWeight13" data-material-weight="13" type="range" min="0" max="100" step="1" value="0"/></label><label for="materialWeight14"><span>箔</span><output id="materialPercent14">0%</output><input id="materialWeight14" data-material-weight="14" type="range" min="0" max="100" step="1" value="0"/></label><label for="materialWeight15"><span>偏光硝子</span><output id="materialPercent15">0%</output><input id="materialWeight15" data-material-weight="15" type="range" min="0" max="100" step="1" value="0"/></label></div>
+              <div class="actions"><button type="button" id="materialApply">比率を適用</button><button type="button" id="materialClear">指定を解除</button><button type="button" id="materialDefault">通常比率に戻す（下書き）</button></div>
+              <p class="note">適用時は対象の質感だけを抽選し直します。位置・色・大きさは変更しません。調律中は未固定の選択層だけ編集可能です。二の筒は通常設定です。</p>
+            </div>
+            <p id="materialDesignStatus" class="recipe-msg" role="status"></p>
+          </div>
+        </div>
+
+        <div class="group acc" data-acc="dye">
+          <h2 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-dye" aria-expanded="false" aria-controls="acc-body-dye"><span class="acc-title">欠片の染まり</span><span class="acc-mark" aria-hidden="true">＋</span></button><button type="button" class="acc-glossary" data-glossary-open="dye" aria-label="欠片の染まりの用語解説">?</button></h2>
+          <div class="acc-body" id="acc-body-dye" role="region" aria-labelledby="acc-btn-dye" hidden>
+          <p class="note" style="margin-top:0;">欠片同士がぶつかるたび、相手の色が少しだけ移ります。眺め続けるほど欠片が中間色に育つ、経年変化です。</p>
+          <div class="actions" style="grid-template-columns:1fr; margin-top:0.55rem;">
+            <button type="button" id="dyeReset">染まりを洗い流す</button>
+          </div>
+          </div>
+        </div>
+
+        <div class="group acc" data-acc="layers">
+          <h2 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-layers" aria-expanded="false" aria-controls="acc-body-layers"><span class="acc-title">重ねと流れ</span><span class="acc-mark" aria-hidden="true">＋</span></button><button type="button" class="acc-glossary" data-glossary-open="layers" aria-label="重ねと流れ（層）の用語解説">?</button></h2>
+          <div class="acc-body" id="acc-body-layers" role="region" aria-labelledby="acc-btn-layers" hidden>
+          <div class="chips" role="group" aria-label="ホイールの層の数">
+            <button type="button" class="chip" data-layers="1" aria-pressed="true">1層</button>
+            <button type="button" class="chip" data-layers="2" aria-pressed="false">2層</button>
+            <button type="button" class="chip" data-layers="3" aria-pressed="false">3層</button>
+            <button type="button" class="chip" data-layers="4" aria-pressed="false">4層</button>
+            <button type="button" class="chip" data-layers="5" aria-pressed="false">5層</button>
+          </div>
+          <p class="note">層ごとに巡る向きと速さが違います。通常モードでは3層まで重ねられ、層別調律では4・5層も合成表示できます。</p>
+          <p class="note" id="layerLimitNote" hidden>スマホでは描画負荷を抑えるため最大3層です。</p>
+          </div>
+        </div>
+
+        <div class="group acc" data-acc="tune">
+          <h2 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-tune" aria-expanded="false" aria-controls="acc-body-tune"><span class="acc-title">層別調律</span><span class="val" id="tuneVal">オフ</span><span class="acc-mark" aria-hidden="true">＋</span></button><button type="button" class="acc-glossary" data-glossary-open="tune" aria-label="層別調律の用語解説">?</button></h2>
+          <div class="acc-body" id="acc-body-tune" role="region" aria-labelledby="acc-btn-tune" hidden>
+            <p class="note tune-intro">2層以上で、1層ずつ調整・固定して合成します。</p>
+            <div id="tuneTools" hidden>
+              <section class="tune-section" aria-labelledby="tuneTargetHeading">
+                <h3 id="tuneTargetHeading">操作対象</h3>
+                <div class="chips tune-grid" role="group" aria-label="操作する層">
+                  <button type="button" class="chip" data-tune-layer="0" aria-pressed="false">第1層</button>
+                  <button type="button" class="chip" data-tune-layer="1" aria-pressed="false">第2層</button>
+                  <button type="button" class="chip" data-tune-layer="2" aria-pressed="false">第3層</button>
+                  <button type="button" class="chip" data-tune-layer="3" aria-pressed="false">第4層</button>
+                  <button type="button" class="chip" data-tune-layer="4" aria-pressed="false">第5層</button>
+                </div>
+                <p class="note" id="tuneProgress"></p>
+              </section>
+              <section class="tune-section" aria-labelledby="tuneAdjustHeading">
+                <h3 id="tuneAdjustHeading">調整と固定</h3>
+                <div class="tune-angle-row"><label for="tuneAngle">回転角度</label><output id="tuneAngleVal" for="tuneAngle">0°</output></div>
+                <input id="tuneAngle" type="range" min="0" max="360" step="1" value="0" />
+                <div class="actions tune-grid">
+                  <button type="button" id="tuneRun" aria-label="選択層を動かす">動かす</button>
+                  <button type="button" id="tuneShake" aria-label="選択層を振る">層を振る</button>
+                  <button type="button" id="tuneLock" aria-pressed="false" aria-label="この層を固定">この層を固定</button>
+                  <button type="button" id="tuneNext" aria-label="次の未固定層へ">次の層へ</button>
+                </div>
+              </section>
+              <section class="tune-section" aria-labelledby="tuneViewHeading">
+                <h3 id="tuneViewHeading">表示方式</h3>
+                <div class="seg tune-grid" role="group" aria-label="調律の表示">
+                  <button type="button" id="tuneSplit" aria-pressed="true">各層を見る</button>
+                  <button type="button" id="tuneComposite" aria-pressed="false" aria-label="合成プレビュー">合成を見る</button>
+                </div>
+              </section>
+              <section class="tune-section" aria-labelledby="tuneFinishHeading">
+                <h3 id="tuneFinishHeading">完成</h3>
+                <div class="actions tune-stack">
+                  <button type="button" class="primary" id="tuneFinish">全層を固定して完成</button>
+                  <button type="button" id="tuneUnlockAll">全層の固定を解除</button>
+                </div>
+              </section>
+              <details class="tune-help"><summary>調律の使い方・注意点</summary>
+                <p class="note">回転スライダーを動かすと選択層の物理演算を一時停止します。筒をドラッグ／タップするか「振る」で調整し、動かすボタンで再開できます。固定中は角度・欠片の位置と色を保持します。</p>
+                <p class="note">光源・色調など共通の見た目は変更できます。欠片や鏡の一括変更は調律終了後に行ってください。</p>
+              </details>
+            </div>
+            <button type="button" id="tuneToggle" class="chip" aria-pressed="false" disabled>層別調律を始める</button>
+            <p id="tuneStatus" class="recipe-msg" role="status" aria-live="polite"></p>
+          </div>
+        </div>
+        <div class="group acc" data-acc="disp">
+          <h2 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-disp" aria-expanded="false" aria-controls="acc-body-disp"><span class="acc-title">層の見せ方</span><span class="val" id="dispVal">重ねる</span><span class="acc-mark" aria-hidden="true">＋</span></button><button type="button" class="acc-glossary" data-glossary-open="stack" aria-label="重ね表示の用語解説">?</button></h2>
+          <div class="acc-body" id="acc-body-disp" role="region" aria-labelledby="acc-btn-disp" hidden>
+          <div class="seg" role="group" aria-label="層の表示方式">
+            <button type="button" id="dispStack" aria-pressed="true">重ねる</button>
+            <button type="button" id="dispSplit" aria-pressed="false">分割して展開</button>
+          </div>
+          <p class="note">分割すると層ごとに筒が分かれて並びます（2層は左上と右下、3層は左下・右下・真ん中上）。通常モードのPC版4層・5層は分割表示で、4層は真ん中に合成の筒も出ます。層別調律では全層の合成表示も選べます。</p>
+          </div>
+        </div>
+
+        <div class="group acc" data-acc="speed">
+          <h2 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-speed" aria-expanded="false" aria-controls="acc-body-speed"><span class="acc-title">巡る速さ</span><span class="val" id="speedVal">ほどほど</span><span class="acc-mark" aria-hidden="true">＋</span></button><button type="button" class="acc-glossary" data-glossary-open="speed" aria-label="巡る速さの用語解説">?</button></h2>
+          <div class="acc-body" id="acc-body-speed" role="region" aria-labelledby="acc-btn-speed" hidden>
+          <input type="range" id="speed" min="0" max="100" value="38" aria-label="巡る速さ" />
+          </div>
+        </div>
+
+        <div class="group acc" data-acc="internal">
+          <h2 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-internal" aria-expanded="false" aria-controls="acc-body-internal"><span class="acc-title">内部ビュー</span><span class="acc-mark" aria-hidden="true">＋</span></button><button type="button" class="acc-glossary" data-glossary-open="internal" aria-label="内部ビューの用語解説">?</button></h2>
+          <div class="acc-body" id="acc-body-internal" role="region" aria-labelledby="acc-btn-internal" hidden>
+          <div class="seg" role="group" aria-label="内部ビュー">
+            <button type="button" id="internalOff" aria-pressed="true">模様を見る</button>
+            <button type="button" id="internalOn" aria-pressed="false">筒の断面を見る</button>
+          </div>
+          <p class="note">断面では、扇形セルの中の欠片と、それを鏡がどう映し広げるか、層の重なりが見えます。</p>
+          </div>
+        </div>
+
+        <div class="group acc" data-acc="compare">
+          <h2 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-compare" aria-expanded="false" aria-controls="acc-body-compare"><span class="acc-title">見せ方</span><span class="acc-mark" aria-hidden="true">＋</span></button><button type="button" class="acc-glossary" data-glossary-open="compare" aria-label="二筒見比べの用語解説">?</button></h2>
+          <div class="acc-body" id="acc-body-compare" role="region" aria-labelledby="acc-btn-compare" hidden>
+          <div class="seg" role="group" aria-label="二筒見比べ">
+            <button type="button" id="compareOff" aria-pressed="true">一筒</button>
+            <button type="button" id="compareOn" aria-pressed="false">二筒見比べ</button>
+          </div>
+          <p class="note" id="compareNotice" hidden>内部ビュー・層の分割表示中は二の筒を一時的に隠します。</p>
+          <div id="compareTools" style="display:none; margin-top:0.55rem;">
+            <div class="seg" role="group" aria-label="二の筒の分割数">
+              <button type="button" data-seg2="8" aria-pressed="false">8分割</button>
+              <button type="button" data-seg2="16" aria-pressed="true">16分割</button>
+              <button type="button" data-seg2="20" aria-pressed="false">20分割</button>
+            </div>
+            <div class="actions" style="grid-template-columns:1fr; margin-top:0.5rem;">
+              <button type="button" id="pal2Btn">二の筒の色を替える（海硝子）</button>
+            </div>
+          </div>
+          </div>
+        </div>
+
+        <div class="group acc" data-acc="show">
+          <h2 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-show" aria-expanded="false" aria-controls="acc-body-show"><span class="acc-title">ショーモード</span><span class="acc-mark" aria-hidden="true">＋</span></button><button type="button" class="acc-glossary" data-glossary-open="show" aria-label="ショーモードの用語解説">?</button></h2>
+          <div class="acc-body" id="acc-body-show" role="region" aria-labelledby="acc-btn-show" hidden>
+          <div class="actions" style="grid-template-columns:1fr;">
+            <button type="button" id="showBtn" aria-pressed="false">ショーを始める</button>
+          </div>
+          <p class="note">色・分割・鏡・光が順番に入れ替わる自動演出。切り替わる瞬間にチリンが小さな和音になります。</p>
+          </div>
+        </div>
+
+        <div class="group acc" data-acc="light">
+          <h2 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-light" aria-expanded="false" aria-controls="acc-body-light"><span class="acc-title">光源</span><span class="val" id="lightVal">昼の光</span><span class="acc-mark" aria-hidden="true">＋</span></button><button type="button" class="acc-glossary" data-glossary-open="light" aria-label="光源の用語解説">?</button></h2>
+          <div class="acc-body" id="acc-body-light" role="region" aria-labelledby="acc-btn-light" hidden>
+          <div class="chips" role="group" aria-label="光源">
+            <button type="button" class="chip" data-light="day" aria-pressed="true">昼の光</button>
+            <button type="button" class="chip" data-light="morning" aria-pressed="false">朝の光</button>
+            <button type="button" class="chip" data-light="evening" aria-pressed="false">夕の光</button>
+            <button type="button" class="chip" data-light="candle" aria-pressed="false">蝋燭の光</button>
+            <button type="button" class="chip" data-light="auto" aria-pressed="false">自動（実時刻）</button>
+          </div>
+          <p class="note">同じ欠片でも、背後の光で色の出方が変わります。蝋燭は静かに揺れます。「自動」は端末の時計に合わせて、朝・昼・夕・夜（蝋燭）へ移り変わります。他の光を手で選ぶと自動は外れます。</p>
+          </div>
+        </div>
+
+        <div class="group acc" data-acc="grade">
+          <h2 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-grade" aria-expanded="false" aria-controls="acc-body-grade"><span class="acc-title">色調仕上げ</span><span class="val" id="gradeVal">なし</span><span class="acc-mark" aria-hidden="true">＋</span></button><button type="button" class="acc-glossary" data-glossary-open="grade" aria-label="色調仕上げの用語解説">?</button></h2>
+          <div class="acc-body" id="acc-body-grade" role="region" aria-labelledby="acc-btn-grade" hidden>
+            <p class="note">硝子の色や動きは変えず、完成した映像の色を仕上げます。両方の筒に同じ色調を適用します。</p>
+            <div class="chips"><button type="button" class="chip" id="gradeToggle" aria-pressed="false">色調仕上げ：オフ</button><button type="button" class="chip" id="gradeReset">初期化</button></div>
+            <label for="gradeSpace">ホイールの色空間</label>
+            <select id="gradeSpace" class="grade-preset"><option value="hsl">従来方式（HSL）</option><option value="oklch">OKLCH（知覚色空間）</option></select>
+            <button type="button" class="chip" data-glossary-open="oklch" aria-label="OKLCHと色空間の用語解説">色空間の解説</button>
+            <p class="note" id="gradeSpaceNote">従来方式：HSLの色相と着色の強さを選びます。</p>
+            <label for="gradePreset">プリセット</label>
+            <select id="gradePreset" class="grade-preset"><option value="none">なし</option><option value="cinema">シネマティック</option><option value="amber">琥珀</option><option value="night">夜気</option><option value="violet">紫苑</option><option value="ice">蒼氷</option><option value="festival">祝祭</option><option value="dream">夢硝子</option><option value="nostalgia">ノスタルジア</option><option value="custom" disabled>手動調整</option></select>
+            <label class="grade-range" for="grade-amount"><span>仕上げの強さ</span><output id="grade-val-amount">100</output><input id="grade-amount" data-grade-field="amount" type="range" min="0" max="100" step="1" value="100" /></label>
+            <label class="grade-range" for="grade-exposure"><span>露出（EV × 100）</span><output id="grade-val-exposure">0</output><input id="grade-exposure" data-grade-field="exposure" type="range" min="-200" max="200" step="1" value="0" /></label>
+            <label class="grade-range" for="grade-contrast"><span>コントラスト</span><output id="grade-val-contrast">0</output><input id="grade-contrast" data-grade-field="contrast" type="range" min="-100" max="100" step="1" value="0" /></label>
+            <label class="grade-range" for="grade-saturation"><span>彩度</span><output id="grade-val-saturation">0</output><input id="grade-saturation" data-grade-field="saturation" type="range" min="-100" max="100" step="1" value="0" /></label>
+            <label class="grade-range" for="grade-temp"><span>色温度（寒色 ↔ 暖色）</span><output id="grade-val-temp">0</output><input id="grade-temp" data-grade-field="temp" type="range" min="-100" max="100" step="1" value="0" /></label>
+            <label class="grade-range" for="grade-tint"><span>色かぶり（緑 ↔ マゼンタ）</span><output id="grade-val-tint">0</output><input id="grade-tint" data-grade-field="tint" type="range" min="-100" max="100" step="1" value="0" /></label>
+            <label class="grade-range" for="grade-balance"><span>階調バランス</span><output id="grade-val-balance">0</output><input id="grade-balance" data-grade-field="balance" type="range" min="-100" max="100" step="1" value="0" /></label>
+            <p class="note">円をドラッグして色相と強さを選びます。中心は色なし、外側ほど強くなります。下のスライダーでも調整できます。</p>
+            <details class="grade-tone">
+              <summary>シャドウ（暗部）</summary>
+              <div class="grade-wheel" id="grade-wheel-shadow" data-grade-wheel="shadow" aria-hidden="true"><span class="grade-marker" id="grade-marker-shadow"></span></div>
+              <div class="grade-swatch" id="grade-swatch-shadow" aria-hidden="true"></div>
+            <label class="grade-range" for="grade-shadowHue"><span>色相</span><output id="grade-val-shadowHue">0</output><input id="grade-shadowHue" data-grade-field="shadowHue" type="range" min="0" max="359" step="1" value="0" /></label>
+            <label class="grade-range" for="grade-shadowSat"><span id="grade-strength-shadow">色の強さ</span><output id="grade-val-shadowSat">0</output><input id="grade-shadowSat" data-grade-field="shadowSat" type="range" min="0" max="100" step="1" value="0" /></label>
+            <label class="grade-range" for="grade-shadowLift"><span>階調の明るさ</span><output id="grade-val-shadowLift">0</output><input id="grade-shadowLift" data-grade-field="shadowLift" type="range" min="-100" max="100" step="1" value="0" /></label>
+            </details>
+            <details class="grade-tone">
+              <summary>ミッドトーン（中間調）</summary>
+              <div class="grade-wheel" id="grade-wheel-mid" data-grade-wheel="mid" aria-hidden="true"><span class="grade-marker" id="grade-marker-mid"></span></div>
+              <div class="grade-swatch" id="grade-swatch-mid" aria-hidden="true"></div>
+            <label class="grade-range" for="grade-midHue"><span>色相</span><output id="grade-val-midHue">0</output><input id="grade-midHue" data-grade-field="midHue" type="range" min="0" max="359" step="1" value="0" /></label>
+            <label class="grade-range" for="grade-midSat"><span id="grade-strength-mid">色の強さ</span><output id="grade-val-midSat">0</output><input id="grade-midSat" data-grade-field="midSat" type="range" min="0" max="100" step="1" value="0" /></label>
+            <label class="grade-range" for="grade-midLift"><span>階調の明るさ</span><output id="grade-val-midLift">0</output><input id="grade-midLift" data-grade-field="midLift" type="range" min="-100" max="100" step="1" value="0" /></label>
+            </details>
+            <details class="grade-tone">
+              <summary>ハイライト（明部）</summary>
+              <div class="grade-wheel" id="grade-wheel-high" data-grade-wheel="high" aria-hidden="true"><span class="grade-marker" id="grade-marker-high"></span></div>
+              <div class="grade-swatch" id="grade-swatch-high" aria-hidden="true"></div>
+            <label class="grade-range" for="grade-highHue"><span>色相</span><output id="grade-val-highHue">0</output><input id="grade-highHue" data-grade-field="highHue" type="range" min="0" max="359" step="1" value="0" /></label>
+            <label class="grade-range" for="grade-highSat"><span id="grade-strength-high">色の強さ</span><output id="grade-val-highSat">0</output><input id="grade-highSat" data-grade-field="highSat" type="range" min="0" max="100" step="1" value="0" /></label>
+            <label class="grade-range" for="grade-highLift"><span>階調の明るさ</span><output id="grade-val-highLift">0</output><input id="grade-highLift" data-grade-field="highLift" type="range" min="-100" max="100" step="1" value="0" /></label>
+            </details>
+            <p class="note" id="gradeStatus" role="status"></p>
+          </div>
+        </div>
+
+        <div class="group acc" data-acc="recipe">
+          <h2 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-recipe" aria-expanded="false" aria-controls="acc-body-recipe"><span class="acc-title">レシピコード</span><span class="acc-mark" aria-hidden="true">＋</span></button><button type="button" class="acc-glossary" data-glossary-open="recipe" aria-label="レシピコードの用語解説">?</button></h2>
+          <div class="acc-body" id="acc-body-recipe" role="region" aria-labelledby="acc-btn-recipe" hidden>
+          <p style="font-size:0.76rem; color:var(--ink-soft); line-height:1.7; margin:0 0 0.55rem;">「コードを作る → コピーする」で今の模様を渡せます。受け取ったコードは「貼り付ける → 読み込む」で反映します。</p>
+          <div class="recipe-actions" role="group" aria-label="コードを作って渡す">
+            <button type="button" id="recipeMake">コードを作る</button>
+            <button type="button" id="recipeCopy" disabled>コピーする</button>
+          </div>
+          <textarea class="recipe-code" id="recipeCode" rows="3" placeholder="ここにコードが現れます／貼り付けます" aria-label="レシピコード" aria-describedby="recipeMsg" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+          <div class="recipe-actions" role="group" aria-label="受け取ったコードを読み込む">
+            <button type="button" id="recipePaste">貼り付ける</button>
+            <button type="button" id="recipeLoad">読み込む</button>
+          </div>
+          <p class="recipe-msg" id="recipeMsg" role="status"></p>
+          </div>
+        </div>
+
+        <div class="group acc" data-acc="shelf">
+          <h2 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-shelf" aria-expanded="false" aria-controls="acc-body-shelf"><span class="acc-title">万華鏡の棚</span><span class="val" id="shelfVal">空っぽ</span><span class="acc-mark" aria-hidden="true">＋</span></button><button type="button" class="acc-glossary" data-glossary-open="shelf" aria-label="万華鏡の棚の用語解説">?</button></h2>
+          <div class="acc-body" id="acc-body-shelf" role="region" aria-labelledby="acc-btn-shelf" hidden>
+          <p class="note" style="margin-top:0;">完成した万華鏡を6本までしまえる棚。今の調え（染まり具合も含めて）をスロットへ保存し、気分で呼び出せます。スロットの選択だけでは今の模様は変わりません。「読み込む」または「開いて大きく見る」で呼び出します。保存先はこの端末の中だけです。</p>
+          <div class="chips" role="group" aria-label="棚のスロット" style="margin-top:0.55rem;">
+            <button type="button" class="chip" data-slot="0" aria-pressed="false">1本目</button>
+            <button type="button" class="chip" data-slot="1" aria-pressed="false">2本目</button>
+            <button type="button" class="chip" data-slot="2" aria-pressed="false">3本目</button>
+            <button type="button" class="chip" data-slot="3" aria-pressed="false">4本目</button>
+            <button type="button" class="chip" data-slot="4" aria-pressed="false">5本目</button>
+            <button type="button" class="chip" data-slot="5" aria-pressed="false">6本目</button>
+          </div>
+          <p class="note" id="shelfInfo">スロットを選んでください。</p>
+          <div class="actions" style="margin-top:0.55rem;">
+            <button type="button" id="shelfSave">このスロットへ保存</button>
+            <button type="button" id="shelfLoad" disabled>このスロットを読み込む</button>
+            <button type="button" id="shelfOpen">開いて大きく見る</button>
+            <button type="button" id="shelfPrev">前の1本</button>
+            <button type="button" id="shelfNext">次の1本</button>
+          </div>
+          <p class="note">拡大鑑賞中だけ、筒の上で左右にスワイプして棚の万華鏡を順に切り替えられます。通常のドラッグは欠片を混ぜる操作です。拡大中は画面の「道具箱に戻る」ボタンまたはEscキーで戻れます。</p>
+          </div>
+        </div>
+
+        <div class="group acc" data-acc="breed">
+          <h2 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-breed" aria-expanded="false" aria-controls="acc-body-breed"><span class="acc-title">配合</span><span class="acc-mark" aria-hidden="true">＋</span></button><button type="button" class="acc-glossary" data-glossary-open="breed" aria-label="配合の用語解説">?</button></h2>
+          <div class="acc-body" id="acc-body-breed" role="region" aria-labelledby="acc-btn-breed" hidden>
+          <p class="note" style="margin-top:0;">棚の2本を掛け合わせると、色は片方から、層や分割の骨格はもう片方から受け継いだ子が生まれます。小さな変異も1〜2つ入ります。生まれた子は今の筒として開くので、気に入ったらスロットを選んで「このスロットへ保存」で残せます（出自は名前と一緒に残ります）。</p>
+          <div class="breed-row">
+            <select id="breedA" aria-label="配合する1本目"></select>
+            <span class="cross">×</span>
+            <select id="breedB" aria-label="配合する2本目"></select>
+          </div>
+          <div class="actions" style="grid-template-columns:1fr; margin-top:0.5rem;">
+            <button type="button" id="breedBtn">この2本を配合する</button>
+          </div>
+          <p class="recipe-msg" id="breedMsg" role="status"></p>
+          </div>
+        </div>
+
+        <div class="group acc" data-acc="book">
+          <h2 class="acc-head"><button type="button" class="acc-btn" id="acc-btn-book" aria-expanded="false" aria-controls="acc-body-book"><span class="acc-title">模様図鑑</span><span class="val" id="captureCount">0 / 24</span><span class="acc-mark" aria-hidden="true">＋</span></button><button type="button" class="acc-glossary" data-glossary-open="book" aria-label="模様図鑑の用語解説">?</button></h2>
+          <div class="acc-body" id="acc-body-book" role="region" aria-labelledby="acc-btn-book" hidden>
+          <div class="name-row">
+            <input type="text" id="shotName" maxlength="24" placeholder="模様の名前（空なら自動で命名）" aria-label="模様の名前" />
+          </div>
+          <div class="shots" id="shots"></div>
+          <p class="shots-empty" id="shotsEmpty">まだ図鑑は空です。「切り取る」を押すと、名前・日付・レシピと一緒にここへ収まります。名前を空にすると、色や光から詩寄りの名前が自動で付きます。画像を押すと保存、「この模様に戻る」で再現できます。画像の準備中は撮影ボタンが一時的に使えなくなります。図鑑はこの端末の中に保存され、次に開いたときも残ります。</p>
+          </div>
+        </div>
+
+        <footer class="toolbox-footer" id="toolboxCreditsFooter">
+          <button type="button" class="toolbox-category-card toolbox-credits-card" id="creditsOpen" aria-haspopup="dialog" aria-controls="titleCreditsView">
+              <span class="toolbox-category-name">制作クレジット <span aria-hidden="true">›</span></span>
+              <span class="toolbox-category-description">制作・開発の記録</span>
+            </button>
+          <button type="button" class="toolbox-category-card" id="historyOpen" aria-haspopup="dialog" aria-controls="titleHistoryView">
+              <span class="toolbox-category-name">更新履歴 <span aria-hidden="true">›</span></span>
+              <span class="toolbox-category-description">これまでの変更</span>
+            </button>
+        </footer>
+      </aside>
+    </div>
+
+    <p id="storageBoot" class="storage-boot" role="status" hidden>保存済みの作品を読み込んでいます…</p>
+    <dialog id="titleDialog" class="title-dialog" aria-labelledby="titleName">
+      <div class="title-card">
+        <div class="title-heading">
+          <p class="title-eyebrow">万華鏡工房</p>
+          <h1 id="titleName">頌織象成</h1>
+          <p class="title-tagline">ひとひらの硝子から、あなただけの万華の宇宙を。</p>
+        </div>
+        <section id="titleMenu" class="title-view" aria-label="スタートメニュー">
+          <div class="title-menu">
+            <button type="button" id="titleEnter" class="title-enter" autofocus>工房に入る <span>模様を育てる</span></button>
+            <button type="button" id="titleHelp">遊び方 <span>はじめての方へ</span></button>
+            <button type="button" id="titleAbout">この工房について <span>作品の紹介</span></button>
+            <button type="button" id="titleGuideline">利用ガイドライン <span>配信・創作を自由に</span></button>
+            <button type="button" id="titleHistory" aria-controls="titleHistoryView">更新履歴 <span>これまでの変更</span></button>
+          </div>
+          <label class="title-skip"><input type="checkbox" id="titleSkip" /> 次回からスタート画面を省略する</label>
+          <p id="titlePrefStatus" class="title-pref-status" role="status"></p>
+          <p class="title-foot">音は消音で始まります。お好きな速さでお楽しみください。</p>
+        </section>
+        <section id="titleHelpView" class="title-view title-detail" aria-labelledby="titleHelpHeading" hidden>
+          <div class="guide-sticky-header"><h2 id="titleHelpHeading" tabindex="-1">遊び方</h2><button type="button" id="titleHelpDismiss" aria-label="遊び方を閉じる">×</button></div>
+          <p>決まったゴールはありません。触れて、調えて、気に入った模様を残しましょう。順番通りに遊ぶ必要はありません。</p>
+          <p>工房では、道具箱上部の「振る」「停止／再開」「撮影」をいつでも使えます。細かな調整は「道具を選ぶ」からカテゴリを開きましょう。</p>
+          <ol class="title-steps guide-steps">
+            <li data-help-step="1"><strong>触ってみよう</strong><p>筒をドラッグすると欠片が混ざり、タップすると弾けます。「振る」でも混ぜられます。欠片を増やすときは「基本操作・設定 → 仕上げ」の「欠片を足す」を使います。</p></li>
+            <li data-help-step="2"><strong>お気に入りの色を選ぼう</strong><p>道具箱の「欠片と色彩」から「色硝子」を開き、好きな色の組み合わせを選びます。欠片の形・大きさ・質感も変えられます。</p></li>
+            <li data-help-step="3"><strong>鏡で模様を変えよう</strong><p>「鏡と筒」の鏡システムと筒の仕掛けを変えて、模様の対称性を見比べましょう。まずは標準的な分割数で楽しんでみてください。</p></li>
+            <li data-help-step="4"><strong>動きを整えよう</strong><p>「停止／再開」で動きを止めたり再開したりできます。「仕上げ」の「止める／動かす」も同じ操作です。「層と動き → 巡る速さ」で速さを調えます。「鏡と筒 → 筒の中身」をオイル式にすると、「粘度」でも流れを変えられます。</p></li>
+            <li data-help-step="5"><strong>光と雰囲気を楽しもう</strong><p>「鑑賞と演出」の「光源」や「色調仕上げ」で、光や映像の色を調えます。音は初期OFF。「基本操作・設定 → 仕上げ」で音をONにして音量を選べます。重いときは「基本操作・設定 → 描画品質」の「ライト」を試しましょう。</p></li>
+            <li data-help-step="6"><strong>作品を残そう</strong><p>「撮影」または「仕上げ」の「この瞬間を切り取る」で模様図鑑に記録します。撮影後の「模様図鑑を開く」から画像を押すと、画像ファイルを保存できます。「作品と保存」には、筒を6本しまえる「万華鏡の棚」と、作品単体を持ち運ぶ「レシピコード」もあります。</p></li>
+          </ol>
+          <p class="guide-important">大切な作品は「作品と保存 → 端末保存・バックアップ」の「今の作品を書き出す」でJSONファイルを控えましょう。詳しい操作や困ったときの対処は、工房上部の「目的別ガイド」から調べられます。</p>
+          <button type="button" id="titleHelpBack" class="title-back">スタート画面へ戻る</button>
+          <button type="button" id="titleHelpEnter" class="title-enter">工房に入る</button>
+        </section>
+        <section id="purposeGuideView" class="title-view title-detail purpose-guide" aria-labelledby="purposeGuideHeading" hidden>
+          <div class="guide-sticky-header"><h2 id="purposeGuideHeading" tabindex="-1">目的別ガイド</h2><button type="button" id="purposeGuideDismiss" aria-label="工房へ戻る">×</button></div>
+          <div id="purposeGuideHome">
+            <p>やりたいこと・困っていることから探しましょう。原理や専門用語は工房の用語帳で確認できます。</p>
+            <div class="purpose-categories">
+              <button type="button" class="purpose-category" data-guide-category="basic"><strong>基本</strong><span>色・欠片・鏡・鑑賞・撮影</span><small>5項目 ›</small></button>
+              <button type="button" class="purpose-category" data-guide-category="important"><strong>基本・重要</strong><span>保存・バックアップ・移行・利用条件</span><small>3項目 ›</small></button>
+              <button type="button" class="purpose-category" data-guide-category="intermediate"><strong>中級</strong><span>層別調律・配合・色調仕上げ</span><small>4項目 ›</small></button>
+              <button type="button" class="purpose-category" data-guide-category="advanced"><strong>上級</strong><span>光学表現・輪郭・描画方式</span><small>3項目 ›</small></button>
+              <button type="button" class="purpose-category" data-guide-category="trouble"><strong>トラブル対処</strong><span>重い・描画停止・保存失敗・競合</span><small>3項目 ›</small></button>
+            </div>
+          </div>
+          <button type="button" id="purposeGuideBack" hidden>← 分類へ戻る</button>
+          <section data-guide-section="basic" id="purpose-basic" aria-labelledby="purpose-heading-basic" hidden>
+            <h3 id="purpose-heading-basic" tabindex="-1">基本</h3>
+              <article class="purpose-topic"><h4>色と形を変えたい</h4><p class="purpose-path">欠片と色彩 → 色硝子・欠片・欠片の質感・欠片のサイズ</p><p>色硝子で全体の色を選び、欠片の形状（全42形状）や個数（8〜56個）、質感を変更できます。欠片のサイズは25〜175%とばらつきを全層共通または層別に調整できます。</p><div class="purpose-links" aria-label="関連用語"><button type="button" data-guide-term="palette">色硝子（パレット）</button><button type="button" data-guide-term="shape">形状</button><button type="button" data-guide-term="fragment-size">欠片のサイズ</button><button type="button" data-guide-term="material">欠片の質感</button></div></article>
+              <article class="purpose-topic"><h4>鏡や筒の違いを知りたい</h4><p class="purpose-path">鏡と筒 → 鏡システム・筒の仕掛け・鏡の角度・オブジェクト／鑑賞と演出 → 内部ビュー</p><p>二枚鏡・三枚鏡・四枚鏡・先細り鏡を選べます。二枚鏡・先細り鏡は3〜48分割（25以上は試験的高密度設定）、三枚鏡・四枚鏡は固定です。セル・ドラム・ワンド・マーブルで動きが変わり、ワンドは反転できます。内部ビューでは断面から仕組みを観察できます。</p><div class="purpose-links" aria-label="関連用語"><button type="button" data-guide-term="mirror">鏡システム</button><button type="button" data-guide-term="segments">分割数</button><button type="button" data-guide-term="object">オブジェクト</button><button type="button" data-guide-term="internal">内部ビュー</button></div></article>
+              <article class="purpose-topic"><h4>好きな雰囲気で眺めたい</h4><p class="purpose-path">鑑賞と演出 → 光源・ショーモード／層と動き → 巡る速さ／基本操作・設定 → 仕上げ／鏡と筒 → 筒の中身・粘度</p><p>光源や巡る速さを好みに合わせましょう。常設の「停止／再開」、または「仕上げ」の「止める／動かす」で一時停止・再開できます。音は初期OFF。「仕上げ」で音のON/OFFと音量を調整します。</p><p>粘度が流れに効くのはオイル式です。「筒の中身」でオイル式に切り替えてから調整してください。ショーモードは色・鏡・光を自動で切り替えるので、今の模様を残したいときは先に棚へ保存しましょう。</p><div class="purpose-links" aria-label="関連用語"><button type="button" data-guide-term="light">光源</button><button type="button" data-guide-term="show">ショーモード</button><button type="button" data-guide-term="sound">チリン（音・音量）</button><button type="button" data-guide-term="speed">巡る速さ</button></div></article>
+              <article class="purpose-topic"><h4>道具箱を使いやすくしたい</h4><p class="purpose-path">基本操作・設定 → 道具箱の表示</p><p>PCでは横幅を調整でき、広い道具箱は2列に切り替わります。常時表示・自動非表示・手動表示を選べます。道具を選ぶ画面の「工房の用語帳」や、各見出しの「？」から解説を読めます。</p><p>「振る／停止・再開／撮影」のすぐ下にある「今の設定を見る」で、変更点や全設定を確認できます。広い画面では道具箱の左隣に一覧が開き、項目を押すと右の設定場所へ移動します。一覧を見ながら調整でき、値も更新されます。一覧の左端をドラッグして横幅を変更でき、一覧内で1・2・3列を選べます。狭い画面では「操作／今の設定」を切り替えます。</p><p>スマホでは上部の「大きく表示／半分に戻す」で道具箱の高さを切り替えます。戻る・カテゴリ名・表示サイズだけを固定し、振る・撮影・今の設定は本文と一緒にスクロールします。表示サイズはその画面での一時的な指定で、作品やJSONには含みません。</p><div class="purpose-links" aria-label="関連用語"><button type="button" data-guide-term="toolbox">道具箱の表示</button></div></article>
+              <article class="purpose-topic"><h4>模様を撮影したい・作品を残したい</h4><p class="purpose-path">常設の「撮影」／基本操作・設定 → 仕上げ → 切り取り設定（サイズ・形式）／作品と保存 → 模様図鑑・万華鏡の棚</p><p>形式・サイズ・撮影時の画質は「仕上げ」の「切り取り設定（サイズ・形式）」で選びます。「撮影」または「この瞬間を切り取る」で、画像と作品のレシピを模様図鑑へ記録します（最大24件）。画像の準備中は撮影ボタンが一時的に使えなくなります。撮影後は「模様図鑑を開く」で移動できます。</p><p>図鑑の画像を押すと、撮影時に選んだ形式（JPEGまたはPNG）の画像ファイルを保存できます。「この模様に戻る」は記録したレシピを現在の筒へ読み込みます。筒は「万華鏡の棚」にも6本保存でき、棚の拡大鑑賞中は左右スワイプで切り替えられます。</p><div class="purpose-links" aria-label="関連用語"><button type="button" data-guide-term="book">模様図鑑</button><button type="button" data-guide-term="shelf">万華鏡の棚</button></div></article>
+          </section>
+          <section data-guide-section="important" id="purpose-important" aria-labelledby="purpose-heading-important" hidden>
+            <h3 id="purpose-heading-important" tabindex="-1">基本・重要</h3>
+              <article class="purpose-topic"><h4>大切な作品を失いたくない</h4><p class="purpose-path">作品と保存 → 端末保存・バックアップ</p><p>作品は、使っているブラウザの同じサイト内に保存されます。別のブラウザ・端末・サイトへ自動で共有・同期されません。ブラウザのデータ消去や容量不足に備え、「今の作品を書き出す」で棚・図鑑・現在の筒をまとめたJSONファイルを控えましょう。棚や図鑑へ記録したときも、端末保存の成功表示を確認してください。</p><p>「保存方式を更新」は、このブラウザ内の作品と画像を分けて保存する任意の操作です。先にJSONを控え、ほかのタブを閉じてから開始してください。更新前の原本は残り、別端末への移動や同期は行いません。</p><p class="note">同じブラウザでもプロファイルやサイトのアドレスが変わると保存先が分かれます。厳密には、通信方式・ホスト・ポートの組み合わせ（オリジン）ごとの保存です。</p><div class="purpose-links" aria-label="関連用語"><button type="button" data-guide-term="backup">端末保存・バックアップ</button><button type="button" data-guide-term="shelf">万華鏡の棚</button><button type="button" data-guide-term="book">模様図鑑</button></div></article>
+              <article class="purpose-topic"><h4>別の端末に作品を移したい</h4><p class="purpose-path">作品と保存 → レシピコード・端末保存・バックアップ</p><ul><li><strong>作品単体：レシピコード</strong>。「コードを作る」→「コピーする」で用意し、移行先で「貼り付ける」→「読み込む」を押します。スマホで表示しきれない元の4・5層指定も含みます。現在の筒が置き換わり、棚・図鑑はそのままです。</li><li><strong>棚・図鑑もまとめて：JSONバックアップ</strong>。「バックアップを読み込む（JSON）」で棚・図鑑・現在の筒をまとめて置き換えます。追加・統合は行いません。保護のため保存停止中は画面内だけに読み込み、保存先は上書きしません。</li></ul><p>読み込む前に、移行先でも「今の作品を書き出す」で現在の内容を控えてください。旧端末・旧サイトのデータは、移行先で復元を確認するまで残しましょう。</p><p class="note">画質・光の表情・描画エンジン・輪郭調整・実験的光学などの端末設定は、レシピコードにも作品のJSONバックアップにも含まれません。移行先で設定し直してください。図鑑の撮影済み画像には、撮影時の見た目が残ります。</p><div class="purpose-links" aria-label="関連用語"><button type="button" data-guide-term="recipe">レシピコード</button><button type="button" data-guide-term="backup">端末保存・バックアップ</button></div></article>
+              <article class="purpose-topic"><h4>配信・創作・共有に使いたい</h4><p class="purpose-path">工房上部 → 利用ガイドライン</p><p>生成した模様や配信・創作などの利用条件は利用ガイドラインで確認してください。作品の利用とプログラム自体の利用許諾は別です。</p></article>
+          </section>
+          <section data-guide-section="intermediate" id="purpose-intermediate" aria-labelledby="purpose-heading-intermediate" hidden>
+            <h3 id="purpose-heading-intermediate" tabindex="-1">中級</h3>
+              <article class="purpose-topic"><h4>複雑な重なりを作りたい</h4><p class="purpose-path">層と動き → 重ねと流れ・層別調律・層の見せ方</p><p>広い画面では最大5層、スマホなどの狭い表示では最大3層です。PCでもウィンドウを狭くすると3層までになります。非表示の第4・第5層のデータと元の層数は保持され、広い表示に戻すと復元します。通常モードの4〜5層は分割表示、層別調律では合成表示も選べます。</p><ol><li>「重ねと流れ」で2層以上にし、「層別調律を始める」を押します。</li><li>操作する層を選び、回転角度やドラッグで調整して「この層を固定」。次の層も同じように調えます。</li><li>「全層を固定して完成」で合成を確認し、撮影や棚への保存で残します。</li></ol><p>調律中は鏡・層数・欠片などの一括変更が制限されます。全体を変更するときは「調律を終了する」を押してください。終了後は一時停止状態で模様を保持し、「動かす」で再開できます。</p><div class="purpose-links" aria-label="関連用語"><button type="button" data-guide-term="layers">重ねと流れ（層）</button><button type="button" data-guide-term="tune">層別調律</button><button type="button" data-guide-term="stack">重ね表示</button></div></article>
+              <article class="purpose-topic"><h4>形や層ごとに色・素材を変えたい</h4><p class="purpose-path">欠片と色彩 → フラグメントカラー・フラグメントマテリアル・欠片の染まり</p><p>42形状から選び、形状や層ごとに素材色を最大8色指定できます。HSL・OKLCH・HEXで色を作り、染まりを調整します。全16素材の混合比率も形状・層別に指定できます。</p><div class="purpose-links" aria-label="関連用語"><button type="button" data-guide-term="fragment">フラグメントカラー（Fragment Color）</button><button type="button" data-guide-term="fragment-material">フラグメントマテリアル（Fragment Material）</button><button type="button" data-guide-term="dye">欠片の染まり</button></div></article>
+              <article class="purpose-topic"><h4>作品を比べたり配合したい</h4><p class="purpose-path">鑑賞と演出 → 見せ方／作品と保存 → 万華鏡の棚・配合／基本操作・設定 → 仕上げ</p><p>「見せ方」で二の筒を表示して見比べられます。内部ビュー・分割表示中は二の筒が一時的に隠れます。配合は、棚に保存した異なる2本を「配合」で選んで行います。生まれた子には小さな変異も入り、現在の筒として開くので、気に入ったら棚へ保存しましょう。</p><p>今の筒だけを少し変えたいときは、「仕上げ」の「少し変異させる」を使います。</p><div class="purpose-links" aria-label="関連用語"><button type="button" data-guide-term="compare">二筒見比べ</button><button type="button" data-guide-term="breed">配合</button><button type="button" data-guide-term="mutate">変異</button></div></article>
+              <article class="purpose-topic"><h4>映像の色や明暗を仕上げたい</h4><p class="purpose-path">鑑賞と演出 → 色調仕上げ</p><p>プリセット、露出、彩度、暗部・中間調・明部の3つのホイールを使えます。HSLとOKLCHを切り替えられ、OKLCHは色選択に使用します。出力はsRGBです。色調仕上げ（カラーグレーディング）の変更は鑑定値に反映されません。</p><div class="purpose-links" aria-label="関連用語"><button type="button" data-guide-term="grade">色調仕上げ（カラーグレーディング）</button><button type="button" data-guide-term="grade-wheel">カラーホイール</button><button type="button" data-guide-term="oklch">OKLCH（知覚色空間）</button><button type="button" data-guide-term="appraisal">鑑定</button></div></article>
+          </section>
+          <section data-guide-section="advanced" id="purpose-advanced" aria-labelledby="purpose-heading-advanced" hidden>
+            <h3 id="purpose-heading-advanced" tabindex="-1">上級</h3>
+              <article class="purpose-topic"><h4>硝子の透明感や光沢を高めたい</h4><p class="purpose-path">基本操作・設定 → 描画品質・光の表情・美麗化の詳細設定</p><p>6段階の描画品質と光の表情を別々に選び、硝子の立体感、きらめき、ブルームなどを好みに合わせます。上位画質は負荷が増えるため、少しずつ試しましょう。</p><div class="purpose-links" aria-label="関連用語"><button type="button" data-guide-term="quality">描画品質</button><button type="button" data-guide-term="optical">光の表情</button><button type="button" data-guide-term="beautification">美麗化システム</button></div></article>
+              <article class="purpose-topic"><h4>欠片の輪郭を整えたい</h4><p class="purpose-path">基本操作・設定 → 輪郭調整</p><p>輪郭調整はすべての画質・描画エンジンで使えます。まずプリセットを選び、鮮明度・柔らかさ・太さなどを調整しましょう。細かな欠片や光のにじみとのバランスを見ながら設定してください。「ナチュラル」で従来の描画に戻せます。設定はこのブラウザに保存され、撮影にも反映します。</p><div class="purpose-links" aria-label="関連用語"><button type="button" data-guide-term="outline">輪郭調整システム</button></div></article>
+              <article class="purpose-topic"><h4>高度な反射や光を試したい</h4><p class="purpose-path">実験的機能 → 実験的光学システム／基本操作・設定 → 描画エンジン</p><p>実験的光学8機能は初期OFF。「実験的光学システムを有効化」をONにしてから、使いたい機能を個別にONにします。擬似的な光学表現で、負荷も増えるため少しずつ試しましょう。描画エンジンはCanvas 2D・WebGL 2・WebGPUから選べます。GPUモードが非対応・描画失敗の場合はCanvas 2Dへ自動復帰します。</p><div class="purpose-links" aria-label="関連用語"><button type="button" data-guide-term="experimental">実験的光学システム</button><button type="button" data-guide-term="render-engine">描画エンジン</button><button type="button" data-guide-term="performance">負荷・パフォーマンス</button></div></article>
+          </section>
+          <section data-guide-section="trouble" id="purpose-trouble" aria-labelledby="purpose-heading-trouble" hidden>
+            <h3 id="purpose-heading-trouble" tabindex="-1">トラブル対処</h3>
+              <article class="purpose-topic"><h4>動作が重い・描画が止まった</h4><p class="purpose-path">基本操作・設定 → 描画品質・描画エンジン・仕上げ／実験的機能 → 実験的光学システム</p><p>重いときは「描画品質」を「ライト」にし、実験的光学をOFFにします。Canvas 2Dも試せます。層数・分割数を減らすときは、層別調律中なら先に調律を終了してください。</p><p>「描画を一時停止しました」と表示されたときは、画質や描画エンジンを変更してから「仕上げ」の「動かす」で再開します。常設の「停止／再開」も使えます。画質を変更しても自動では動き出しません。単に一時停止している場合も「動かす」で再開できます。</p><p>改善しない場合は「作品と保存 → 端末保存・バックアップ」で作品を書き出してから再読み込みしてください。端末の性能によっては快適に動かない場合があります。</p><div class="purpose-links" aria-label="関連用語"><button type="button" data-guide-term="quality">描画品質</button><button type="button" data-guide-term="render-engine">描画エンジン</button><button type="button" data-guide-term="performance">負荷・パフォーマンス</button></div></article>
+              <article class="purpose-topic"><h4>保存できない・容量が足りない</h4><p class="purpose-path">作品と保存 → 端末保存・バックアップ・模様図鑑／基本操作・設定 → 仕上げ → 切り取り設定（サイズ・形式）</p><p>端末保存の失敗表示を確認し、まず「今の作品を書き出す」で画面内の作品をJSONファイルに控えてください。「復旧・更新前の原本」を開くと、新方式側・更新前の原本も個別に書き出せます。容量不足の可能性があります。必要な作品を控えてから図鑑の不要な画像を整理し、保存を再確認します。</p><p>撮影画像が大きすぎると出る場合は、切り取り設定を720 px・JPEGにして撮り直してください。図鑑が24件いっぱいの場合は、古い作品との入れ替え確認が出ます。残したい画像・作品は先に書き出しましょう。</p><div class="purpose-links" aria-label="関連用語"><button type="button" data-guide-term="backup">端末保存・バックアップ</button></div></article>
+              <article class="purpose-topic"><h4>別タブの変更・保存データの破損が出た</h4><p class="purpose-path">作品と保存 → 端末保存・バックアップ</p><p>自動保存が停止した場合、上書き防止のためです。今の作品と保存先の原本を控え、別タブを閉じてから保存済みデータの再読み込みや正常なJSONバックアップの読み込みを検討してください。「今の作品で保存先を復旧」は内容を置き換える操作なので、双方のバックアップ後に行ってください。</p><div class="purpose-links" aria-label="関連用語"><button type="button" data-guide-term="backup">端末保存・バックアップ</button></div></article>
+          </section>
+          <button type="button" id="purposeGuideClose">工房へ戻る</button>
+        </section>
+        <section id="titleGlossaryView" class="title-view title-detail glossary-view" aria-labelledby="titleGlossaryHeading" hidden>
+          <div class="glossary-sticky-header">
+            <h2 id="titleGlossaryHeading" tabindex="-1">工房の用語帳</h2>
+            <button type="button" id="glossaryDismiss" aria-label="用語帳を閉じる" title="用語帳を閉じる">×</button>
+          </div>
+          <div class="glossary-nav">
+            <button type="button" id="titleGlossaryBack" class="title-back">← 戻る</button>
+            <button type="button" id="glossaryTop">ホーム</button>
+            <button type="button" id="glossaryListBack" hidden>一覧へ</button>
+          </div>
+          <p id="glossaryPath" class="glossary-meta" aria-live="polite">ホーム</p>
+          <div id="glossarySearchBox">
+            <label for="glossarySearch">用語を探す</label>
+            <div class="glossary-search-row"><input type="search" id="glossarySearch" placeholder="例：鏡、ワンド、粘度" autocomplete="off" /><button type="button" id="glossaryClearSearch">消去</button></div>
+            <div id="glossaryFilters" class="glossary-filters" hidden>
+              <div><label for="glossaryCategory">分類</label><select id="glossaryCategory"><option value="all">すべての分類</option><option value="0">鏡の仕組み</option><option value="1">オブジェクト</option><option value="2">硝子と素材</option><option value="3">動きと構造</option><option value="4">光と鑑賞</option><option value="5">工房独自の機能</option><option value="6">色彩と映像</option></select></div>
+              <div><label for="glossarySort">並び順</label><select id="glossarySort"><option value="category">分類順</option><option value="kana">五十音順</option><option value="relevance">関連度順</option><option value="collection" id="glossaryCollectionSort" hidden>登録・閲覧順</option></select></div>
+            </div>
+          </div>
+          <p id="glossaryResult" role="status" aria-live="polite">132語</p>
+          <div id="glossaryHome">
+            <p>硝子と鏡、色彩と映像の小さな事典。分類から探したり、名前・読み仮名で検索できます。</p>
+            <div class="glossary-home-grid">
+              <button type="button" class="glossary-home-card" data-glossary-category="0"><strong>鏡の仕組み</strong><span>鏡・分割・反射</span><small id="glossaryCount-0"></small></button>
+              <button type="button" class="glossary-home-card" data-glossary-category="1"><strong>オブジェクト</strong><span>筒の中の仕掛け</span><small id="glossaryCount-1"></small></button>
+              <button type="button" class="glossary-home-card" data-glossary-category="2"><strong>硝子と素材</strong><span>欠片・質感・色</span><small id="glossaryCount-2"></small></button>
+              <button type="button" class="glossary-home-card" data-glossary-category="3"><strong>動きと構造</strong><span>層・回転・流れ</span><small id="glossaryCount-3"></small></button>
+              <button type="button" class="glossary-home-card" data-glossary-category="4"><strong>光と鑑賞</strong><span>光学・画質・映し方</span><small id="glossaryCount-4"></small></button>
+              <button type="button" class="glossary-home-card" data-glossary-category="5"><strong>工房独自の機能</strong><span>操作・保存・創作</span><small id="glossaryCount-5"></small></button>
+              <button type="button" class="glossary-home-card" data-glossary-category="6"><strong>色彩と映像</strong><span>色空間・色調仕上げ</span><small id="glossaryCount-6"></small></button>
+              <button type="button" class="glossary-home-card" data-glossary-category="all"><strong>すべての用語</strong><span>全分類を一覧で見る</span><small id="glossaryCount-all"></small></button>
+            </div>
+            <div class="glossary-home-grid glossary-shortcuts">
+              <button type="button" data-glossary-mode="recommended">はじめに知っておく用語</button>
+              <button type="button" data-glossary-mode="favorites">☆ お気に入り <span id="glossaryFavoriteCount"></span></button>
+              <button type="button" data-glossary-mode="recent">最近見た用語 <span id="glossaryRecentCount"></span></button>
+              <button type="button" id="glossaryClearRecent">閲覧履歴を消去</button>
+            </div>
+            <label class="glossary-history-pref"><input type="checkbox" id="glossaryRemember"/> 最近見た用語を端末に保存する</label>
+            <p class="glossary-meta">お気に入りは端末に保存します。閲覧履歴は初期状態ではこのページを開いている間のみ。外部への送信はありません。</p>
+            <p id="glossarySaveStatus" role="status"></p>
+          </div>
+          <div id="glossaryWorkspace" class="glossary-workspace" hidden>
+            <section id="glossaryListPane" class="glossary-list-pane" aria-label="用語一覧" hidden>
+              <h3 id="glossaryListHeading" tabindex="-1">用語一覧</h3>
+              <div id="glossaryList"></div>
+            </section>
+            <section id="glossaryDetailPane" class="glossary-detail-pane" aria-label="用語詳細" hidden>
+              <button type="button" id="glossaryFavorite" aria-pressed="false">☆ お気に入りに追加</button>
+              <p class="glossary-meta">図は仕組みを理解するための模式図です。描画例は工房の描画エンジンによる静止見本です。</p>
+          <div id="glossaryTerms">
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          
+          </div>
+            </section>
+          </div>
+          <details class="title-more"><summary>参考資料・用語の区別</summary><p>実物の光学・オブジェクトの一般的な説明は Brewster Kaleidoscope Society の資料を参照しました。工房での働きは本アプリの仕様です。</p><p><a href="https://brewstersociety.com/kaleidoscope-university/kaleidoscopic-image/" target="_blank" rel="noopener noreferrer">The Kaleidoscopic Image</a> ／ <a href="https://brewstersociety.com/kaleidoscope-university/types-of-scopes/" target="_blank" rel="noopener noreferrer">Introduction to Types of Scopes</a></p><p>色空間・色彩理論の参考：<a href="https://www.w3.org/TR/css-color-4/" target="_blank" rel="noopener noreferrer">W3C CSS Color Module Level 4</a>（HSL・sRGB・OKLab／OKLCH・色域マッピング）。工房独自の着色・階調処理は本アプリの仕様です。</p></details>
+          <button type="button" id="glossaryClose">工房に戻る</button>
+        </section>
+        <section id="titleAboutView" class="title-view title-detail" aria-labelledby="titleAboutHeading" hidden>
+          <h2 id="titleAboutHeading" tabindex="-1">この工房について</h2>
+          <p>頌織象成は、硝子の色と形、鏡の構造、光や流れを調えて、自分だけの模様を育てるデジタル玩具です。</p>
+          <p>偶然の美しさを眺め、気に入った瞬間を切り取り、作品同士を配合する。遊びの中で生まれる模様を、ひとつの創作として楽しめます。</p>
+          <p>万華鏡の描画・音・保存はブラウザ内で処理します。外部フォントやセンサーを必要とせず、作品の保存先は端末内です。</p>
+          <button type="button" id="titleAboutBack" class="title-back">スタート画面へ戻る</button>
+        </section>
+        <section id="titleGuidelineView" class="title-view title-detail guideline-view" aria-labelledby="titleGuidelineHeading" hidden>
+          <h2 id="titleGuidelineHeading" tabindex="-1">頌織象成 — 利用と創作の自由</h2>
+          <button type="button" id="titleGuidelineBack" class="title-back">スタート画面へ戻る</button>
+          <p class="title-foot guideline-dates">制定日：2026年11月27日<br>適用開始日：2026年11月29日<br>最終改定日：なし（初版）</p>
+          <p>私たちは、Creative Commonsが掲げる、知識や創造性を共有し、文化を豊かにしていくという理念に共感しています。</p>
+          <p>頌織象成は、誰もが自由に遊び、創り、その楽しさを分かち合える場所でありたいと考えています。</p>
+          <h3>自由な利用について</h3>
+          <p>個人利用、ライブ配信、実況、動画投稿、作品紹介、スクリーンショットの公開、生成した模様を用いた創作活動、教育・研究活動など、自由にお楽しみください。</p>
+          <p>営利・非営利を問いません。広告収益や投げ銭なども自由です。</p>
+          <p>事前の許可申請、利用報告、クレジット表記は必要ありません。作品名や制作元の掲載についても、皆様の自由です。</p>
+          <h3>ライブ配信をされる皆様へ</h3>
+          <p>頌織象成では、配信者さんとリスナーさんが一緒に楽しむような遊び方も歓迎しています。</p>
+          <blockquote class="guideline-voices"><p>「すごく綺麗な模様ができた！」</p><p>「面白い欠片の並びが出た！」</p><p>「みんなの万華鏡も見てみたい！」</p></blockquote>
+          <p>そんな会話が生まれ、それぞれが作った模様を見せ合ったり、偶然生まれた美しい瞬間を共有したりすることも、この作品の楽しみ方の一つです。</p>
+          <p>よろしければ、配信概要欄やチャット欄などにサイトのURLを貼り、リスナーさんと一緒に遊んでみてください。</p>
+          <p>気に入った模様は、レシピコードを生成して共有することで、ほかの方の万華鏡でも楽しめます。</p>
+          <p>なお、レシピコードは驚くほど長くなることがあります。そこも含めて、頌織象成のご愛嬌ということで。</p>
+          <h3>お願い</h3>
+          <p>他者の権利を尊重し、制作元を偽ったり、公式の活動であると誤認させたりする行為はお控えください。</p>
+          <h3>ガイドラインの変更について</h3>
+          <p>本ガイドラインは、作品の発展や社会環境の変化などに伴い、変更される場合があります。</p>
+          <p>しかし、ガイドラインの変更によって、それまで皆様が楽しんできた時間や、生み出してきた創作活動を否定する意図はありません。</p>
+          <p>変更前のガイドラインに基づいて行われたライブ配信、動画投稿、作品公開、その他の創作活動については、変更後も当時の利用条件を尊重します。既に公開された動画や作品について、ガイドラインの変更のみを理由として削除や修正を求めることはありません。</p>
+          <p>新しいガイドラインは、その適用開始日以降の新たな利用・創作活動に適用されます。以前からご利用いただいている方についても、適用開始日以降に新たな利用をされる場合は、変更後のガイドラインが適用されます。</p>
+          <p>ガイドラインを変更する際は、変更内容および適用開始日を明示します。</p>
+          <p>これからも、皆様が安心して自由に楽しめる環境を大切にしていきます。</p>
+          <h3>本方針について</h3>
+          <p>本方針はCreative Commonsの理念に共感して制定した独自の利用ガイドラインであり、特定のCreative Commonsライセンスを適用するものではありません。</p>
+          <p>本ガイドラインは頌織象成を利用した活動と、その利用によって生まれた模様に関するものです。プログラム自体の改変・再配布等に関する利用許諾は、本ガイドラインでは定めていません。</p>
+          <p>自由に遊び、自由に創り、自由に分かち合う。</p>
+          <p>皆様それぞれの楽しみ方を歓迎します。</p>
+          <p><strong>連合体：空繰妖華薫</strong></p>
+          <button type="button" id="titleGuidelineEndBack" class="title-back">戻る</button>
+        </section>
+        <section id="titleHistoryView" class="title-view title-detail changelog-view" aria-labelledby="titleHistoryHeading" hidden>
+          <div class="guide-sticky-header"><h2 id="titleHistoryHeading" tabindex="-1">更新履歴</h2><button type="button" id="titleHistoryDismiss" aria-label="スタート画面へ戻る">×</button></div>
+          <p>公開済みの変更を新しい順に記録します。日付は、その変更を一般公開した日です。初回公開をv1.0.0として記録しています。</p>
+          <!-- RELEASE_HISTORY_START -->
+          <p class="changelog-current">現在のバージョン：<strong id="currentReleaseVersion">v1.0.1</strong></p>
+          <p class="changelog-scroll-note">表は左右にスクロールできます。</p>
+          <div class="changelog-table-wrap" role="region" aria-label="バージョンごとの更新履歴" tabindex="0">
+            <table class="changelog-table">
+              <caption>頌織象成の公開履歴（新しい順）</caption>
+              <colgroup><col style="width:16%"><col style="width:23%"><col style="width:61%"></colgroup>
+              <thead><tr><th scope="col">バージョン</th><th scope="col">公開日</th><th scope="col">主な変更</th></tr></thead>
+              <tbody>
+              <tr><th scope="row">v1.0.1</th><td><time datetime="2026-11-29">2026年11月29日</time></td><td><ul><li>色調ガイドの用語数を82語から132語へ訂正。</li><li>欠片の形状説明を30種類から42種類へ更新し、追加形状を反映。</li><li>素材名を「黒硝子」に揃え、「黒い欠片」でも検索できるように改善。</li><li>スタート画面と工房内に「更新履歴」を追加。</li><li>作品・保存形式の変更なし。</li></ul></td></tr>
+              <tr><th scope="row">v1.0.0</th><td><time datetime="2026-11-29">2026年11月29日</time></td><td><ul><li>頌織象成を一般公開。</li></ul></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <!-- RELEASE_HISTORY_END -->
+          <button type="button" id="titleHistoryBack" class="title-back">スタート画面へ戻る</button>
+        </section>
+        <section id="titleCreditsView" class="title-view title-detail credits-view" aria-labelledby="titleCreditsHeading" hidden>
+          <div class="guide-sticky-header"><h2 id="titleCreditsHeading" tabindex="-1">制作クレジット</h2><button type="button" id="titleCreditsDismiss" aria-label="制作クレジットを閉じる">×</button></div>
+          <p>頌織象成（副題・旧名：万華鏡工房）の制作・開発に携わったメンバーと、主な貢献・開発履歴を記録します。</p>
+          <h3 id="creditsMembersHeading">制作・開発メンバー</h3>
+          <p class="credits-scroll-note">表は左右にスクロールできます。</p>
+          <div class="credits-table-wrap" role="region" aria-labelledby="creditsMembersHeading" tabindex="0">
+          <table class="credits-table credits-members-table">
+          <colgroup><col style="width:30%"><col style="width:14%"><col style="width:20%"><col style="width:36%"></colgroup>
+          <thead><tr><th scope="col">名前</th><th scope="col">区分</th><th scope="col">制作参加日</th><th scope="col">担当</th></tr></thead><tbody>
+          <tr><th scope="row">空繰妖華薫</th><td>連合体</td><td>2026年11月25日</td><td>発案・企画・仕様決定・開発指揮・監修</td></tr>
+          <tr><th scope="row">Muse.AI / Muse Spark 1.3 α</th><td>AIメンバー</td><td>2026年11月25日</td><td>アイデア・初期制作・開発</td></tr>
+          <tr><th scope="row">Muse Spark Task Agent 1～11</th><td>AIメンバー</td><td>2026年11月25～26日</td><td>開発・改修・点検・監査</td></tr>
+          <tr><th scope="row">ChatGPT / Chat / GPT-6 α</th><td>AIメンバー</td><td>2026年11月26日</td><td>アプリ移管・基盤整備・品質管理</td></tr>
+          <tr><th scope="row">ChatGPT / Chat / GPT-6 β</th><td>AIメンバー</td><td>2026年11月27日</td><td>色調仕上げ・撮影・操作機能</td></tr>
+          <tr><th scope="row">ChatGPT / Chat / GPT-6.2 α</th><td>AIメンバー</td><td>2026年11月27日</td><td>光学表現・描画エンジン・輪郭調整</td></tr>
+          <tr><th scope="row">ChatGPT / Chat / GPT-6.2 β</th><td>AIメンバー</td><td>2026年11月27日</td><td>用語帳・ガイド・安定性改善</td></tr>
+          <tr><th scope="row">ChatGPT / Work / GPT-6.1 Sol α</th><td>AIメンバー</td><td>2026年11月27日</td><td>操作画面・保存機能・品質管理</td></tr>
+          <tr><th scope="row">ChatGPT/Work/GPT-6.1 Sol β</th><td>AIメンバー</td><td>2026年11月29日</td><td>最終調整・ファビコン作成</td></tr>
+          </tbody></table></div>
+          <p class="credits-note">制作参加日は、現行の制作記録と連合体による確認に基づいて記載しています。</p>
+          <h3 id="creditsContributionsHeading">主な貢献</h3>
+          <h4>空繰妖華薫</h4>
+          <p>人間メンバー一人ひとりの貢献は、制作メンバー同士の合意のもと、連合体「空繰妖華薫」の名称で記載しています。</p>
+          <ul>
+          <li>作品の発案と世界観づくり、名称・仕様の決定。</li>
+          <li>開発全体の指揮、監査・監修、実際の使用感に基づくレビュー。</li>
+          </ul>
+          <h4>Muse.AI / Muse Spark 1.3 α</h4>
+          <ul>
+          <li>初期のアイデアづくりと、万華鏡アプリの制作・開発。</li>
+          </ul>
+          <h4>Muse Spark Task Agent 1～11</h4>
+          <ul>
+          <li>Museにおいて、実際の開発・改修・点検・監査を担当。</li>
+          </ul>
+          <p class="credits-note">「Muse Spark Task Agent 1～11」は、Museでの作業において外から確認できる11のエージェントメンバーを記載したものです。内部での役割分担や細分化を含め、実際に作業にあたったエージェントの総数は確認できないため、その総数を示す表記ではありません。</p>
+          <h4>ChatGPT / Chat / GPT-6 α</h4>
+          <ul>
+          <li>アプリを機能別の構成へ整理し、継続して開発できる基盤を整備。</li>
+          <li>不具合の修正、品質確認、公開に向けた準備。</li>
+          </ul>
+          <h4>ChatGPT / Chat / GPT-6 β</h4>
+          <ul>
+          <li>色調仕上げや色空間の切り替え、撮影・層別調律などを拡充。</li>
+          <li>欠片の形や素材、道具箱の表示と操作を改善。</li>
+          </ul>
+          <h4>ChatGPT / Chat / GPT-6.2 α</h4>
+          <ul>
+          <li>硝子や光の表現、実験的な光学演出を開発。</li>
+          <li>描画エンジンの切り替えと輪郭調整を実装。</li>
+          </ul>
+          <h4>ChatGPT / Chat / GPT-6.2 β</h4>
+          <ul>
+          <li>用語帳を検索・一覧・詳細から調べられる構成へ再設計。</li>
+          <li>遊び方と目的別ガイドを整理し、描画や保存の安定性を改善。</li>
+          </ul>
+          <h4>ChatGPT / Work / GPT-6.1 Sol α</h4>
+          <ul>
+          <li>「今の設定」一覧やスマホの道具箱を整備し、操作と案内を改善。</li>
+          <li>IndexedDBを用いた保存方式の更新、画像保存、バックアップ・復旧機能を開発。</li>
+          <li>描画のちらつきや保存の不具合を修正し、公開前の確認用構成を整備。</li>
+          </ul>
+          <h4>ChatGPT/Work/GPT-6.1 Sol β</h4>
+          <ul>
+          <li>最終調整・ファビコン作成。</li>
+          <li>公開日・ガイドライン表示の整合と、公開トップの二重入口の解消。</li>
+          <li>万華鏡の花をモチーフにした画像の制作と、各ページのファビコン設定。</li>
+          <li>更新履歴の追加と、ガイドの記載・素材名の検索を改善。</li>
+          </ul>
+          <h3 id="creditsHistoryHeading">開発履歴</h3>
+          <p class="credits-scroll-note">表は左右にスクロールできます。</p>
+          <div class="credits-table-wrap" role="region" aria-labelledby="creditsHistoryHeading" tabindex="0">
+          <table class="credits-table credits-history-table">
+          <colgroup><col style="width:27%"><col style="width:24%"><col style="width:49%"></colgroup>
+          <thead><tr><th scope="col">開発段階</th><th scope="col">時期</th><th scope="col">主な内容</th></tr></thead><tbody>
+          <tr><th scope="row">アルファ開発</th><td>2026年11月25日</td><td>万華鏡の基本構造と、最初の遊べる形を制作。</td></tr>
+          <tr><th scope="row">ベータ開発 フェーズ1</th><td>2026年11月26〜27日</td><td>基盤整備と、色・形・撮影などの機能拡充。</td></tr>
+          <tr><th scope="row">ベータ開発 フェーズ2</th><td>2026年11月27日</td><td>光学表現・描画方式・輪郭調整の拡充。</td></tr>
+          <tr><th scope="row">ベータ開発 フェーズ3</th><td>2026年11月27〜28日</td><td>用語帳・ガイド・操作画面の整備。</td></tr>
+          <tr><th scope="row">ベータ開発 フェーズ4</th><td>2026年11月28日</td><td>保存方式の更新と、安定性・復旧機能の強化。</td></tr>
+          <tr><th scope="row">正式公開・最終調整</th><td>2026年11月29日</td><td>最終調整・ファビコン作成。</td></tr>
+          </tbody></table></div>
+          <p class="credits-note">フェーズ区分は、アプリ全体の成長を紹介するために整理したものです。各段階には並行して進めた開発も含みます。</p>
+          <hr>
+          <p class="credits-note">空繰妖華薫は創作サークル全体の連合体であり、個人名ではありません。Muse.AIおよびChatGPTはサークルのAIメンバーです。名称・モデル名は制作クレジットとしての表記であり、各サービス提供元による公式な運営・承認を示すものではありません。</p>
+          <p class="credits-note">この文書は貢献の記録であり、著作権の帰属、ライセンス、利用条件を確定するものではありません。</p>
+          <button type="button" id="titleCreditsBack" class="title-back">工房へ戻る</button>
+        </section>
+      </div>
+    </dialog>
+
+    <script defer src="./js/data/glossary/mirrors.js"></script>
+<script defer src="./js/data/glossary/objects.js"></script>
+<script defer src="./js/data/glossary/materials.js?v=eeb480c763ad"></script>
+<script defer src="./js/data/glossary/motion.js"></script>
+<script defer src="./js/data/glossary/viewing.js"></script>
+<script defer src="./js/data/glossary/workshop.js"></script>
+<script defer src="./js/data/glossary/color.js"></script>
+<script defer src="./js/data/config.js"></script>
+<script defer src="./js/core/canvas.js"></script>
+<script defer src="./js/render/engine.js"></script>
+<script defer src="./js/features/outline.js"></script>
+<script defer src="./js/features/optics.js"></script>
+<script defer src="./js/features/experimental-optics.js"></script>
+<script defer src="./js/features/grade.js"></script>
+<script defer src="./js/core/pieces.js"></script>
+<script defer src="./js/audio/chime.js"></script>
+<script defer src="./js/core/physics.js"></script>
+<script defer src="./js/render/renderer.js"></script>
+<script defer src="./js/render/tiles.js"></script>
+<script defer src="./js/render/views.js"></script>
+<script defer src="./js/ui/controls.js"></script>
+<script defer src="./js/ui/shape-browser.js"></script>
+<script defer src="./js/features/recipe.js"></script>
+<script defer src="./js/ui/actions.js"></script>
+<script defer src="./js/storage/images.js"></script>
+<script defer src="./js/features/book.js"></script>
+<script defer src="./js/features/light.js"></script>
+<script defer src="./js/features/internal.js"></script>
+<script defer src="./js/features/compare.js"></script>
+<script defer src="./js/features/show.js"></script>
+<script defer src="./js/features/collection.js"></script>
+<script defer src="./js/storage/idb.js"></script>
+<script defer src="./js/storage/migration.js"></script>
+<script defer src="./js/storage/persist.js"></script>
+<script defer src="./js/ui/accordion.js"></script>
+<script defer src="./js/ui/toolbox-nav.js"></script>
+<script defer src="./js/ui/title.js?v=fc047b19a326"></script>
+<script defer src="./js/ui/glossary.js"></script>
+<script defer src="./js/main.js"></script>
+  </body>
+</html>

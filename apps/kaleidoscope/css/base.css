@@ -1,0 +1,46 @@
+      :root {
+        color-scheme: light dark;
+        --bg: #f2ecdf;
+        --panel: #faf6ec;
+        --panel-edge: #d8c9a3;
+        --ink: #2c2114;
+        --ink-soft: #6d5c40;
+        --brass: #9a7422;
+        --brass-bright: #c49a3f;
+        --chip: #ece2cb;
+        --chip-on: #2c2114;
+        --chip-on-ink: #f5edd8;
+        --shadow: 0 10px 30px rgba(60, 44, 12, 0.18);
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #141109;
+          --panel: #1e190f;
+          --panel-edge: #4a3d22;
+          --ink: #ece1c8;
+          --ink-soft: #a8946c;
+          --brass: #c49a3f;
+          --brass-bright: #e3bc63;
+          --chip: #2c2517;
+          --chip-on: #e9d9ae;
+          --chip-on-ink: #241b0c;
+          --shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
+        }
+      }
+      * { box-sizing: border-box; }
+      html, body { height: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic UI", "Yu Gothic", "Noto Sans JP", sans-serif;
+        overflow: hidden;
+      }
+      button, input, select { font: inherit; }
+      button { min-height: 2.25rem; cursor: pointer; }
+
+      .layout {
+        display: grid;
+        grid-template-columns: 1fr 322px;
+        height: 100dvh;
+      }

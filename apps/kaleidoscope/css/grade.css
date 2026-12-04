@@ -1,0 +1,11 @@
+      /* 色調仕上げ */
+      .grade-filter-defs { position: absolute; width: 0; height: 0; pointer-events: none; overflow: hidden; }
+      .grade-preset { width: 100%; margin: .35rem 0 .8rem; min-height: 2.5rem; background: var(--panel); color: var(--ink); border: 1px solid var(--panel-edge); border-radius: 7px; }
+      .grade-range { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .25rem; align-items: center; font-size: .78rem; margin: .6rem 0; }
+      .grade-range output { font-variant-numeric: tabular-nums; color: var(--ink-soft); }
+      .grade-range input { grid-column: 1 / -1; width: 100%; min-height: 24px; margin: 0; accent-color: var(--brass); }
+      .grade-tone { border: 1px solid var(--panel-edge); border-radius: 8px; padding: .65rem; margin: .65rem 0; }
+      .grade-tone summary { font-weight: 600; cursor: pointer; font-size: .82rem; }
+      .grade-wheel { position: relative; width: min(100%, 190px); aspect-ratio: 1; margin: .8rem auto .4rem; border-radius: 50%; touch-action: none; cursor: crosshair; background: radial-gradient(circle closest-side, #fff 0%, transparent 100%), conic-gradient(from 90deg, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00); box-shadow: inset 0 0 0 1px #777; }
+      .grade-marker { pointer-events: none; position: absolute; width: 16px; height: 16px; left: 50%; top: 50%; border: 2px solid white; box-shadow: 0 0 0 1px #222; border-radius: 50%; transform: translate(-50%,-50%); }
+      .grade-swatch { width: 100%; height: 10px; border-radius: 5px; border: 1px solid var(--panel-edge); }

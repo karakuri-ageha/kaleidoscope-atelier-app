@@ -1,0 +1,41 @@
+      /* ---------- idle (鑑賞モード) ---------- */
+      body.idle .panel, body.idle .stage-note, body.idle .stage-hint { opacity: 0; pointer-events: none; }
+      body.idle #scope { cursor: none; }
+      body.shelf-focus .layout { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); }
+      body.shelf-focus .panel { display: none; }
+      #shelfExit { position: absolute; right: 1rem; bottom: max(1rem, env(safe-area-inset-bottom)); z-index: 4; border: 1px solid var(--panel-edge); background: var(--panel); color: var(--ink); border-radius: 8px; padding: 0.5rem 0.8rem; }
+      #shelfExit[hidden] { display: none; }
+      @media (prefers-reduced-motion: reduce) { .panel, .stage-note, .stage-hint { transition: none; } }
+
+      /* ---------- 道具箱の横幅と表示 ---------- */
+      #toolboxResize { display:none; }
+      #toolboxShow { position:absolute; z-index:5; right:.65rem; top:50%; transform:translateY(-50%); border:1px solid var(--panel-edge); background:var(--panel); color:var(--ink); border-radius:8px; padding:.5rem .65rem; min-height:44px; }
+      #toolboxShow[hidden] { display:none; }
+      .toolbox-settings select { width:100%; min-height:2.4rem; border:1px solid var(--panel-edge); border-radius:6px; background:var(--chip); color:var(--ink); padding:.35rem; font-size:.82rem; }
+      .toolbox-settings label { display:block; margin:.6rem 0 .25rem; font-size:.82rem; }
+      .toolbox-settings .actions { margin-top:.7rem; }
+      .toolbox-width-row { display:flex; justify-content:space-between; align-items:baseline; }
+      #toolboxWidthVal { color:var(--brass); font-size:.8rem; }
+      @media (min-width:761px) {
+        .layout { grid-template-columns:minmax(0,1fr) 8px min(var(--toolbox-width,620px),50vw); }
+        #toolboxResize { display:block; z-index:4; cursor:col-resize; touch-action:none; background:var(--panel-edge); }
+        #toolboxResize:focus-visible, #toolboxResize:hover { background:var(--brass); outline:0; }
+        .panel.toolbox-wide { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.55rem 1rem; align-content:start; align-items:start; }
+        .panel.toolbox-wide > * { grid-column:1 / -1; min-width:0; }
+        .panel.toolbox-wide > .group:is([data-acc="seg"],[data-acc="mirror"],[data-acc="angle"],[data-acc="object"],[data-acc="parlor"],[data-acc="mode"],[data-acc="visc"],[data-acc="shell"],[data-acc="pieces"],[data-acc="fragment-size"],[data-acc="palette"],[data-acc="season"],[data-acc="material"],[data-acc="dye"],[data-acc="layers"],[data-acc="disp"],[data-acc="speed"],[data-acc="internal"],[data-acc="compare"],[data-acc="show"],[data-acc="light"]) { grid-column:auto; }
+        .panel.toolbox-wide .acc-head { min-width:0; }
+        .panel.toolbox-wide .acc-title { letter-spacing:.08em; overflow-wrap:anywhere; }
+        .panel.toolbox-wide .acc-btn { gap:.3rem; min-width:0; }
+      }
+      body.toolbox-hiding .panel { pointer-events:none; opacity:0; transition:opacity .65s ease,transform .65s ease; }
+      body.toolbox-hiding.toolbox-slide .panel { transform:translateX(100%); opacity:1; }
+      body.toolbox-hiding #toolboxResize { pointer-events:none; }
+      body.toolbox-hidden .layout { grid-template-columns:minmax(0,1fr); grid-template-rows:minmax(0,1fr); }
+      body.toolbox-hidden .panel, body.toolbox-hidden #toolboxResize, body.shelf-focus #toolboxResize, body.title-open #toolboxResize, body.title-open #toolboxShow, body.shelf-focus #toolboxShow { display:none; }
+      body.toolbox-hidden .stage-note, body.toolbox-hidden .stage-hint { display:none; }
+      @media(max-width:760px) {
+        body.toolbox-hidden .stage { grid-template-rows:minmax(0,1fr); }
+        body.toolbox-hiding.toolbox-slide .panel { transform:translateY(100%); }
+        .toolbox-width-row, #toolboxWidth, #toolboxCompact, #toolboxWide { display:none; }
+      }
+      @media(prefers-reduced-motion:reduce) { body.toolbox-hiding .panel { transition:none; } }

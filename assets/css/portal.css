@@ -1,0 +1,23 @@
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; min-height: 100dvh; display: grid; place-items: center; padding: 1rem; background: #17140f; color: #eee5d2; font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif; }
+    main { width: min(100%, 32rem); border: 1px solid #8b7750; border-radius: 16px; padding: clamp(1.4rem, 5vw, 2.5rem); text-align: center; }
+    .eyebrow { color: #d6bb87; font-size: .75rem; letter-spacing: .15em; }
+    h1 { color: #f6e4bc; font-family: "Yu Mincho", serif; font-size: clamp(1.9rem, 7vw, 2.6rem); font-weight: 500; margin: .8rem 0; }
+    p { line-height: 1.85; }
+    a { display: block; margin: 1.5rem 0 1rem; background: #dec18b; border: 1px solid #dec18b; border-radius: 9px; padding: .8rem 1rem; color: #261d10; font-weight: 700; text-decoration: none; }
+    a:focus-visible { outline: 3px solid #f6e4bc; outline-offset: 4px; }
+    footer { color: #cdbfa7; font-size: .8rem; }
+
+    .usage-note { color: #d8c8ab; font-size: .85rem; margin: .85rem 0 .35rem; }
+    a.secondary-link { background: transparent; color: #e8d4ad; border-color: #8b7750; margin: .7rem 0 1rem; font-size: .85rem; }
+    a.secondary-link:hover { border-color: #f6e4bc; }
+    .policy-page { align-items: start; padding: 1rem; }
+    .policy-content { width: min(100%, 48rem); text-align: left; overflow-wrap: anywhere; }
+    .policy-content header { border-bottom: 1px solid #665638; padding-bottom: .5rem; margin-bottom: 1.25rem; }
+    .policy-content h1 { font-size: clamp(1.5rem, 5vw, 2.25rem); line-height: 1.5; }
+    .policy-content h2 { color: #f3dbae; font-size: 1.15rem; margin: 1.6rem 0 .65rem; }
+    .policy-content p { margin: .6rem 0 1rem; }
+    .policy-content .guideline-dates { padding: .75rem 1rem; border: 1px solid #665638; border-radius: 8px; color: #cdbfa7; font-size: .85rem; }
+    .policy-content .guideline-voices { border-left: 2px solid #d6bb87; padding: .25rem .9rem; margin: 1rem 0; color: #f3dbae; }
+    .policy-content .guideline-voices p { margin: .3rem 0; }
+    .policy-content a { text-align: center; }
