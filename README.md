@@ -37,11 +37,11 @@
 <a id="open-workshop"></a>
 ## 工房を開く
 
-[頌織象成を開く](./apps/kaleidoscope/index.html)
+[頌織象成を開く](https://karakuri-ageha.github.io/kaleidoscope-atelier-app/apps/kaleidoscope/)
 
 PC・スマートフォンに対応しています。スタート画面から「工房に入る」で遊べます。音は初期状態でOFFです。
 
-[トップページ](./index.html)を開くと、そのままアプリのスタート画面へ進みます。「次回からスタート画面を省略する」を選んだ端末では工房へ進みます。
+[トップページ](https://karakuri-ageha.github.io/kaleidoscope-atelier-app/)を開くと、そのままアプリのスタート画面へ進みます。「次回からスタート画面を省略する」を選んだ端末では工房へ進みます。
 
 <a id="how-to-play"></a>
 ## 遊び方・ガイド
